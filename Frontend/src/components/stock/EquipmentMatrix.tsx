@@ -21,7 +21,7 @@ export function EquipmentMatrix({ confirmed, catalog }: { confirmed: Feature[]; 
     <section aria-labelledby="equipment-heading" data-reveal>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="equipment-heading" className="text-2xl font-semibold tracking-tight text-ink">Equipment</h2>
-        <p className="text-sm text-sub"><span className="font-semibold text-ink">{confirmedIds.size}</span> of {all.length} confirmed by inspection</p>
+        <p className="text-sm text-sub"><span className="font-semibold text-ink">{confirmedIds.size}</span> of {all.length} confirmed</p>
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {groups.map((g) => (
@@ -46,7 +46,7 @@ export function EquipmentMatrix({ confirmed, catalog }: { confirmed: Feature[]; 
           </div>
         ))}
       </div>
-      <p className="mt-3 text-xs text-sub">Ticked items are confirmed on the auction inspection sheet or by our yard staff. Unticked items are not fitted or not yet verified — ask and we will check before you commit.</p>
+      <p className="mt-3 text-xs text-sub">Ticked items are confirmed for this unit. Unticked items are not fitted or not yet verified — ask and we will check before you commit.</p>
     </section>
   );
 }

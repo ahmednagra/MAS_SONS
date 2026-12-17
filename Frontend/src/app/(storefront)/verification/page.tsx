@@ -38,9 +38,9 @@ const SEVERITY = [
 ];
 
 const TRUST = [
-  'Real auction sheet published with every listing — grade, inspector notes, diagram.',
+  'The original auction sheet on the listing when we bought the unit at auction. Listings without one say so.',
   'Repair/accident history (修復歴) disclosed, not implied.',
-  'Odometer photographed at the time of listing.',
+  'A photo of the odometer or hour meter, on request.',
   'Licensed secondhand dealer — verify our registration any time.',
   'Chassis number cross-checked against the original Japanese registration, on request.',
 ];
@@ -79,11 +79,11 @@ export default async function VerificationPage() {
         <div>
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-accent">Auction grades</p>
           <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[2.25rem]">
-            You are wiring money against a grade. So we publish the sheet.
+            You are wiring money against a grade. Here is how to check it.
           </h1>
         </div>
         <p className="text-sm leading-relaxed text-sub">
-          Every unit carries the auction inspector&rsquo;s own sheet — grade, condition notes and diagram — not our summary of it. This page shows how to read one, how to check who we are, and how to pay without risk.
+          Units bought at auction come with the inspector&rsquo;s own sheet. Units bought directly from their owner don&rsquo;t, and the listing says so. This page shows how to read one, how to check who we are, and how to pay without risk.
         </p>
       </header>
 

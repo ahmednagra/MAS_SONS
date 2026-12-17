@@ -1,7 +1,7 @@
 import type { StockFacets } from '@/types/stock';
 
 const FACTS = [
-  'Real auction sheet on every unit',
+  'Repair history stated on every unit',
   'FOB, C&F or CIF to your port',
   'No account needed for a quote',
 ];

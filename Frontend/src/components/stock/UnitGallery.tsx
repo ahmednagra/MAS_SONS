@@ -114,7 +114,7 @@ function GalleryPlaceholder({ title }: { title: string }) {
         <path d="M6 28h60M12 28l6-14h30l10 14M20 28a5 5 0 1 0 10 0a5 5 0 1 0-10 0M44 28a5 5 0 1 0 10 0a5 5 0 1 0-10 0" />
       </svg>
       <p className="text-sm font-medium text-ink">Photos for {title} are being prepared</p>
-      <p className="max-w-xs text-xs text-sub">Request the full photo set and auction sheet below — we send them the same business day.</p>
+      <p className="max-w-xs text-xs text-sub">Ask for photos with the form below.</p>
     </div>
   );
 }

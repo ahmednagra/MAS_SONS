@@ -26,7 +26,7 @@ export default function RequestPage({ searchParams }: { searchParams: Promise<Ra
       <PageHeader
         eyebrow="Quote & sourcing"
         title="Tell us what you need. We reply with the real sheet."
-        description="One form for both cases: a quote on a unit already in stock, or a brief for us to bid on at Japanese auction. Either way you see the inspector's sheet and a written price before you commit."
+        description="One form for both cases: a quote on a unit already in stock, or a brief for us to bid on at Japanese auction. Either way you get a written price before you commit."
       />
       <Suspense fallback={<div className="h-[32rem] rounded-sm border border-line bg-surface" aria-busy />}>
         <RequestFormLoader searchParams={searchParams} />

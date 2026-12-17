@@ -1,6 +1,6 @@
 const STEPS = [
   { n: '01', t: 'Browse or request sourcing', d: 'Pick a unit in stock, or tell us what you need at auction.' },
-  { n: '02', t: 'Check the auction sheet', d: 'Real grade, condition notes and photos before you commit.' },
+  { n: '02', t: 'Check the condition', d: 'Grade, repair history and photos before you commit, plus the auction sheet when there is one.' },
   { n: '03', t: 'Request a quote', d: 'FOB, C&F or CIF, priced to your destination port.' },
   { n: '04', t: 'Invoice & payment', d: 'Bank wire, confirmed before anything ships.' },
   { n: '05', t: 'Shipping arranged', d: 'RoRo or container booking from Yokohama or Nagoya.' },

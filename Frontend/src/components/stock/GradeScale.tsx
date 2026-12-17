@@ -11,14 +11,14 @@ const SCALE: Array<{ grade: AuctionGrade; title: string; note: string }> = [
   { grade: 'RA', title: 'Repaired (minor)', note: 'Minor structural repair disclosed.' },
 ];
 
-export function GradeScale({ grade }: { grade: AuctionGrade }) {
+export function GradeScale({ grade, hasSheet }: { grade: AuctionGrade; hasSheet: boolean }) {
   const idx = SCALE.findIndex((s) => s.grade === grade);
   const current = SCALE[idx];
 
   return (
     <figure className="rounded-sm border border-line bg-surface p-5" data-reveal>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-sub">Japanese auction grade scale</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-sub">Japanese grade scale</span>
         <span className="text-sm font-semibold text-ink">This unit: {current.grade} · {current.title}</span>
       </figcaption>
 
@@ -39,7 +39,9 @@ export function GradeScale({ grade }: { grade: AuctionGrade }) {
 
       <p className="mt-4 text-sm leading-relaxed text-sub">
         <strong className="font-semibold text-ink">Grade {current.grade} — {current.title}.</strong> {current.note}{' '}
-        Grades are assigned by independent auction-house inspectors in Japan, not by the seller. We share the original sheet on request so you can verify every mark yourself.{' '}
+        {hasSheet
+          ? 'The auction inspector’s sheet for this unit is linked on this page, so you can check every mark yourself.'
+          : 'This unit has no auction sheet, so the grade is our own assessment on the same scale. Ask us for photos of anything you want to check.'}{' '}
         <Link href="/verification" className="font-medium text-ink underline-offset-4 hover:underline">How grades and sheet symbols work →</Link>
       </p>
     </figure>

@@ -25,8 +25,8 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: 'Condition and inspection',
     body: [
-      'Every unit is sold with its auction inspection sheet, which records the grade, mileage or hours, and any noted damage or repair history. We share the original sheet on request before you commit.',
-      'Units are used goods sold as described on the sheet and in our listing. Buyers may arrange an independent pre-shipment inspection at their cost; we cooperate with any recognised inspection company.',
+      'The listing states the grade and whether the unit has been repaired. A unit bought at auction also has the inspector’s sheet, which we share before you commit. A unit without a sheet is graded by us.',
+      'Units are used goods sold as described in our listing and, where there is one, on the sheet. Buyers may arrange an independent pre-shipment inspection at their cost; we cooperate with any recognised inspection company.',
     ],
   },
   {

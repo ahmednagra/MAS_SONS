@@ -22,7 +22,7 @@ export function Footer({ destinations = [] }: { destinations?: Destination[] }) 
   const proofs = [
     `Licensed secondhand dealer · ${SITE.license}`,
     `Exporting from ${SITE.originPorts.join(' and ')}`,
-    'Auction inspection sheet on every unit',
+    'Repair history stated on every unit',
   ];
 
   return (

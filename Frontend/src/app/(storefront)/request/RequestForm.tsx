@@ -30,7 +30,7 @@ export function RequestForm({ destinations, prefill }: { destinations: Destinati
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink">We&rsquo;ll reply within one business day, JST.</h2>
         <p className="mt-3 text-sm leading-relaxed text-sub">
           {state.id > 0 && <>Your reference is <span className="font-semibold tabular-nums text-ink">#{state.id}</span>. </>}
-          You&rsquo;ll get the real auction sheet or a written quote by email before anything is asked of you.
+          You&rsquo;ll get a written quote by email before anything is asked of you.
         </p>
         <Link href="/stock" className="mt-6 inline-block text-sm font-semibold text-ink hover:text-accent">Keep browsing stock →</Link>
       </div>

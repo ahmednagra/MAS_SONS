@@ -26,7 +26,6 @@ export function TrustBand({
     { target: facets.vehicles, label: 'Vehicles in stock' },
     { target: facets.equipment, label: 'Machines in stock' },
     { target: portCount, label: 'Destination ports' },
-    { target: 100, suffix: '%', label: 'Listings with auction sheet' },
   ];
   // Approved reviews only — the homepage never shows anything a moderator hasn't cleared,
   // and gracefully renders nothing if there are none yet rather than falling back to copy.

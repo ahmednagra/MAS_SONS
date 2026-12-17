@@ -82,7 +82,7 @@ async function UnitBody({ params }: { params: Promise<{ slug: string }> }) {
       <section aria-labelledby="inspection-heading" className="flex flex-col gap-4">
         <h2 id="inspection-heading" className="text-2xl font-semibold tracking-tight text-ink">Inspection &amp; condition</h2>
         <div className="grid gap-4 md:grid-cols-2">
-          <GradeScale grade={unit.auction_grade} />
+          <GradeScale grade={unit.auction_grade} hasSheet={!!unit.auction_sheet_url} />
           <InspectionSheet unit={unit} />
         </div>
         {unit.description && unit.description !== title && (
@@ -102,7 +102,7 @@ async function UnitBody({ params }: { params: Promise<{ slug: string }> }) {
             Vehicle {formatUsd(unit.price_usd)} FOB {unit.port}. Tell us the port and terms and we return an itemised quotation — freight, insurance, inspection, documents — within one business day.
           </p>
           <ul className="mt-5 flex flex-col gap-2 text-sm text-ink">
-            {['Reply within 1 business day (JST)', 'Auction sheet & extra photos on request', 'No payment until you approve the pro-forma'].map((t) => (
+            {['Reply within 1 business day (JST)', 'Extra photos on request', 'No payment until you approve the pro-forma'].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" strokeWidth="3" aria-hidden><path d="M5 13l4 4L19 7" /></svg>{t}
               </li>
@@ -156,7 +156,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const usage = unit.category === 'vehicle' && unit.mileage_km != null ? `${unit.mileage_km.toLocaleString('en-US')} km` : unit.operating_hours != null ? `${unit.operating_hours.toLocaleString('en-US')} hrs` : null;
   const description = [
     `${title} for export from Japan — ${formatUsd(unit.price_usd)} FOB ${unit.port}.`,
-    `Auction grade ${unit.auction_grade}${unit.repair_history ? '' : ', no repair history'}.`,
+    `${unit.auction_sheet_url ? 'Auction grade' : 'Grade'} ${unit.auction_grade}${unit.repair_history ? '' : ', no repair history'}.`,
     usage, unit.steering_position, unit.transmission, unit.fuel_type,
   ].filter(Boolean).join(' · ').slice(0, 155);
   return {

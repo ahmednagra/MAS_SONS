@@ -4,7 +4,7 @@ export function InspectionSheet({ unit }: { unit: Unit }) {
   const rows: Array<{ k: string; v: React.ReactNode; tone?: 'ok' | 'warn' }> = [
     { k: 'Overall grade', v: unit.auction_grade },
     { k: 'Chassis / VIN', v: <span className="font-mono text-[13px]">{unit.chassis_number}</span> },
-    { k: '修復歴 / Repair history', v: unit.repair_history ? 'Disclosed — full record on request' : 'None recorded', tone: unit.repair_history ? 'warn' : 'ok' },
+    { k: '修復歴 / Repair history', v: unit.repair_history ? 'Has been repaired — ask for details' : 'None recorded', tone: unit.repair_history ? 'warn' : 'ok' },
     { k: 'Owners', v: unit.one_owner == null ? 'Confirm on request' : unit.one_owner ? 'One owner' : 'Multiple owners' },
     { k: 'Loading port', v: `${unit.port}, Japan` },
     { k: 'Listed', v: new Date(unit.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },
@@ -13,11 +13,11 @@ export function InspectionSheet({ unit }: { unit: Unit }) {
   return (
     <figure className="rounded-sm border border-line bg-surface p-5" data-reveal>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-sub">Auction inspection sheet</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-sub">{unit.auction_sheet_url ? 'Auction inspection sheet' : 'Condition'}</span>
         {unit.auction_sheet_url ? (
           <a href={unit.auction_sheet_url} target="_blank" rel="noopener" className="text-sm font-semibold text-accent hover:underline">Open original sheet ↗</a>
         ) : (
-          <a href="#quote" className="text-sm font-semibold text-accent hover:underline">Request original sheet</a>
+          <a href="#quote" className="text-sm font-semibold text-accent hover:underline">Ask about its condition</a>
         )}
       </figcaption>
       <dl className="mt-4 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
@@ -29,7 +29,9 @@ export function InspectionSheet({ unit }: { unit: Unit }) {
         ))}
       </dl>
       <p className="mt-4 text-xs leading-relaxed text-sub">
-        Every unit we list was graded by an independent Japanese auction inspector. The sheet records scratches, dents, corrosion, and any repair to the body frame in a standard diagram — we translate it for you and walk through it on a call if you like.
+        {unit.auction_sheet_url
+          ? 'An independent auction inspector graded this unit. The sheet marks scratches, dents, corrosion and any repair to the body frame on a standard diagram. Ask us to translate it.'
+          : 'This unit has no auction sheet. The grade and repair history are our own record.'}
       </p>
     </figure>
   );

@@ -60,7 +60,7 @@ export function UnitSummaryPanel({ unit, market }: { unit: Unit; market: MarketP
       </Card>
 
       <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-sub">
-        {['Auction sheet verified', 'Japan-based exporter', 'Export documents included', 'Secure bank payment'].map((t) => (
+        {[unit.auction_sheet_url ? 'Auction sheet included' : 'Repair history stated', 'Japan-based exporter', 'Export documents included', 'Secure bank payment'].map((t) => (
           <li key={t} className="flex items-center gap-1.5">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" strokeWidth="3" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
             {t}

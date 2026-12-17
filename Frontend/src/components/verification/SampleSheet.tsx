@@ -70,11 +70,11 @@ export function SampleSheet() {
       </svg>
       <figcaption className="mt-3 grid gap-x-6 gap-y-1 text-xs text-sub sm:grid-cols-2">
         <span><b className="text-ink">1 Grade</b> · the inspector&rsquo;s overall score, 5 down to R.</span>
-        <span><b className="text-ink">2 Mileage</b> · odometer reading at inspection; we photograph it again at listing.</span>
+        <span><b className="text-ink">2 Mileage</b> · odometer reading at inspection.</span>
         <span><b className="text-ink">3 Repair history</b> · 無 means none; 有 means a frame repair, which forces an R grade.</span>
         <span><b className="text-ink">4 Diagram marks</b> · code plus severity, for example A2 = a medium scratch on that panel.</span>
-        <span className="sm:col-span-2"><b className="text-ink">5 Notes</b> · free text from the inspector; we translate it on the listing.</span>
-        <span className="sm:col-span-2 italic">Illustrative example, not a real unit. Every listing links to its own original sheet.</span>
+        <span className="sm:col-span-2"><b className="text-ink">5 Notes</b> · free text from the inspector. Ask us to translate it.</span>
+        <span className="sm:col-span-2 italic">Illustrative example, not a real unit. Units bought at auction have a sheet like this one.</span>
       </figcaption>
     </figure>
   );

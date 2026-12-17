@@ -40,7 +40,7 @@ async function getDestinations() {
 
 export const metadata = {
   title: 'Stock — M.A.S & SONS',
-  description: 'Every vehicle and machine we have in Japan right now, with auction grade, mileage, steering and an FOB price to the port shown.',
+  description: 'Every vehicle and machine we have in Japan right now, with grade, mileage, steering and an FOB price to the port shown.',
 };
 
 /**
@@ -53,7 +53,7 @@ export default function StockPage({ searchParams }: { searchParams: Promise<RawP
       {/* One-row header so the filter panel and the first cards fit in the first screen. */}
       <header className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">In stock in Japan</h1>
-        <p className="text-sm text-sub">Auction grade, mileage and steering on every card · FOB price at the Japanese port shown.</p>
+        <p className="text-sm text-sub">Grade, mileage and steering on the cards · FOB price at the Japanese port shown.</p>
       </header>
       <div className="grid gap-6 lg:grid-cols-[272px_1fr] lg:items-start">
         <aside className="lg:sticky lg:top-[112px]">

@@ -19,7 +19,7 @@ async function getCachedLanding() {
 
 export const metadata = {
   title: 'Heavy Equipment from Japan — M.A.S & SONS',
-  description: 'Auction-graded excavators, wheel loaders, tractors and forklifts exported directly from Japan.',
+  description: 'Excavators, wheel loaders, tractors and forklifts exported directly from Japan.',
 };
 
 export default async function EquipmentPage() {
@@ -29,7 +29,7 @@ export default async function EquipmentPage() {
       category="equipment"
       eyebrow="Heavy equipment"
       title={headingFromFacets(facets, "Heavy equipment from Japan")}
-      description="Inspected and graded the same way as our vehicles — a real auction sheet with operating hours, not an estimate."
+      description="Each with its grade and repair history stated."
       facets={facets}
       units={items}
       destinations={destinations}

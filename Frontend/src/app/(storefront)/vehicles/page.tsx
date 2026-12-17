@@ -19,7 +19,7 @@ async function getCachedLanding() {
 
 export const metadata = {
   title: 'Used Vehicles from Japan — M.A.S & SONS',
-  description: 'Auction-graded sedans, SUVs, vans and kei-cars exported directly from Japan, LHD and RHD.',
+  description: 'Sedans, SUVs, vans and kei-cars exported directly from Japan, LHD and RHD.',
 };
 
 export default async function VehiclesPage() {
@@ -29,7 +29,7 @@ export default async function VehiclesPage() {
       category="vehicle"
       eyebrow="Vehicles"
       title={headingFromFacets(facets, "Used vehicles from Japan")}
-      description="LHD and RHD, auction-grade certified — every listing carries the real inspection sheet, not a description we wrote ourselves."
+      description="LHD and RHD, each with its grade, mileage and repair history stated."
       facets={facets}
       units={items}
       destinations={destinations}

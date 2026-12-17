@@ -170,7 +170,7 @@ function GradeBars({ market, current }: { market: MarketPosition; current: strin
   const max = Math.max(1, ...market.grade_distribution.map((g) => g.count));
   return (
     <figure className="rounded-sm border border-line bg-surface p-5" data-reveal>
-      <figcaption className="text-xs font-semibold uppercase tracking-wider text-sub">Auction grades among peers</figcaption>
+      <figcaption className="text-xs font-semibold uppercase tracking-wider text-sub">Grades among peers</figcaption>
       <dl className="mt-4 flex flex-col gap-2">
         {market.grade_distribution.map((g, i) => {
           const active = g.grade === current;
@@ -197,7 +197,7 @@ function Headline({ unit, market, usage }: { unit: Unit; market: MarketPosition;
   const lines: string[] = [];
   if (pp != null) lines.push(pp <= 35 ? `Priced in the cheapest ${pp}% of comparable stock.` : pp >= 65 ? `Priced above ${pp}% of comparable stock — expect a higher grade or spec to match.` : 'Priced right around the middle of comparable stock.');
   if (usage != null && up != null) lines.push(up <= 35 ? `Lower ${market.usage_unit === 'km' ? 'mileage' : 'hours'} than ${100 - up}% of peers.` : up >= 65 ? `Higher ${market.usage_unit === 'km' ? 'mileage' : 'hours'} than most peers — reflected in the price.` : 'Typical usage for its peer group.');
-  lines.push(unit.repair_history ? 'Repair history is disclosed on the auction sheet — ask us for the full record.' : 'No repair history recorded.');
+  lines.push(unit.repair_history ? 'This unit has been repaired — ask us for details.' : 'No repair history recorded.');
 
   return (
     <div className="flex flex-col justify-center gap-3 rounded-sm bg-ink p-5 text-paper" data-reveal>
