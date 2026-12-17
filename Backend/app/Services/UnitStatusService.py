@@ -31,7 +31,7 @@ class UnitStatusService:
             )
         note = (data.note or "").strip() or None
         if data.status in PUBLIC_UNIT_STATUSES:
-            UnitDetailsService.require_publishable(unit)
+            UnitDetailsService.require_publishable(unit, db)
         BuyingService.before_move(unit, data.status, note, staff, db)
         unit.status = data.status
         db.add(UnitStatusHistory(
@@ -51,7 +51,7 @@ class UnitStatusService:
         return AdminUnitResponse(
             **unit.model_dump(),
             next_statuses=list(UNIT_STATUS_TRANSITIONS[UnitStatus(unit.status)]),
-            missing_to_publish=UnitDetailsService.missing_to_publish(unit),
+            missing_to_publish=UnitDetailsService.missing_to_publish(unit, db),
             status_history=[
                 UnitStatusChangeResponse(
                     id=r.id, from_status=r.from_status, to_status=r.to_status, note=r.note,

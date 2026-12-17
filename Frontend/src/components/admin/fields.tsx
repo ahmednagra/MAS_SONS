@@ -1,5 +1,8 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Button, FormField, Input, Select } from '@/components/ui';
+import { bothNames, termsOf } from '@/lib/names';
+import type { Term, TermKind } from '@/types/reference';
+import type { UnitCategory } from '@/types/stock';
 
 export function TextField({ label, ...props }: ComponentProps<'input'> & { label: string; name: string }) {
   return (
@@ -50,5 +53,33 @@ export function FileButton({ children, onFiles, disabled, ...props }: Omit<Compo
         onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; if (files.length) onFiles(files); }}
       />
     </label>
+  );
+}
+
+/** Choose a name from the list. One that isn't on it yet still shows, so it's clear what has to be added. */
+export function NameSelect({ name, terms, category, defaultValue, ...props }: {
+  label: string;
+  name: TermKind;
+  terms: Term[];
+  category?: UnitCategory;
+  defaultValue?: string | null;
+}) {
+  const all = termsOf(terms, name);
+  const options = Object.fromEntries(termsOf(all, name, category).map((t) => [t.label_en, bothNames(t)]));
+  if (defaultValue && !options[defaultValue]) {
+    const current = all.find((t) => t.label_en === defaultValue);
+    options[defaultValue] = current ? bothNames(current) : `${defaultValue} (not on the list)`;
+  }
+  return <SelectField {...props} name={name} defaultValue={defaultValue ?? ''} options={options} />;
+}
+
+/** Free text with suggestions, for when the name may not be on the list. */
+export function NameInput({ terms, ...props }: ComponentProps<typeof TextField> & { terms: Term[] }) {
+  const id = useId();
+  return (
+    <>
+      <TextField {...props} list={id} />
+      <datalist id={id}>{terms.map((t) => <option key={t.label_en} value={t.label_en}>{bothNames(t)}</option>)}</datalist>
+    </>
   );
 }

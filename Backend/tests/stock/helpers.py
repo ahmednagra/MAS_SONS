@@ -2,10 +2,20 @@
 import uuid
 from datetime import date
 
-from app.Models import Party, Unit, UnitTrade, User
+from sqlalchemy import select
+
+from app.Models import Party, ReferenceTerm, Unit, UnitTrade, User
+
+
+def list_make(db, make) -> None:
+    """Put a made-up make on the list of names, as a published unit needs."""
+    if db.execute(select(ReferenceTerm).where(ReferenceTerm.kind == "make", ReferenceTerm.label_en == make)).first() is None:
+        db.add(ReferenceTerm(kind="make", label_en=make))
 
 
 def make_unit(db, status, make="Lifecycle Test", **over) -> Unit:
+    if make == "Lifecycle Test":
+        list_make(db, make)
     fields = dict(
         slug=f"lifecycle-{uuid.uuid4().hex}", category="vehicle", body_type="Van", make=make, model="Probe",
         year=2020, price_usd=1000, port="Yokohama", auction_grade="4", chassis_number="TEST-1", description="probe",

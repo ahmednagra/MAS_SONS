@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { SITE, SITE_JA, lineHref, telHref } from '@/config/site';
-import { SellForm } from './SellForm';
+import { termsOf } from '@/lib/names';
+import { getTermsServer } from '@/services/reference';
+import type { UnitCategory } from '@/types/stock';
+import { SellForm, type Suggestions } from './SellForm';
 
 export const metadata: Metadata = {
   title: '車・トラック・重機の高価買取｜M.A.S & SONS 株式会社',
@@ -16,7 +19,18 @@ const STEPS = [
   ['ご契約・お引取り', 'ご本人確認のうえ、ご契約とお引取りの手続きをいたします。'],
 ];
 
-export default function SellPage() {
+/** Makes and models in Japanese, to pick from while typing. The form works without them. */
+async function getSuggestions(): Promise<Suggestions> {
+  const terms = await getTermsServer().catch(() => []);
+  const list = (category: UnitCategory) => ({
+    make: termsOf(terms, 'make', category).map((t) => t.label_ja ?? t.label_en),
+    model: termsOf(terms, 'model', category).map((t) => t.label_ja ?? t.label_en),
+  });
+  return { vehicle: list('vehicle'), equipment: list('equipment') };
+}
+
+export default async function SellPage() {
+  const suggestions = await getSuggestions();
   const line = SITE.lineId && lineHref(SITE.lineId, '買取の相談をお願いします。\nメーカー・車種：\n年式：\n走行距離・稼働時間：');
   return (
     <main className="mx-auto grid max-w-[1080px] gap-10 px-4 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
@@ -74,7 +88,7 @@ export default function SellPage() {
       <section id="form" aria-labelledby="form-heading" className="scroll-mt-4 self-start rounded-sm border border-line bg-surface p-5 sm:p-7">
         <h2 id="form-heading" className="text-xl font-bold text-ink">無料査定のお申し込み</h2>
         <p className="mt-1 text-sm text-sub">24時間受け付けています。</p>
-        <SellForm privacy={SITE_JA.privacy} />
+        <SellForm privacy={SITE_JA.privacy} suggestions={suggestions} />
       </section>
     </main>
   );

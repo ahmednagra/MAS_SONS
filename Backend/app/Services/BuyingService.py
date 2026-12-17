@@ -11,10 +11,11 @@ from sqlalchemy.orm import Session, joinedload
 from app.Models import Party, Unit, UnitCost, UnitTrade, User
 from app.Schemas.buying import CostCreate, CostResponse, PartyResponse, TradeResponse, TradeUpdate, UnitIntake
 from app.Services.LedgerService import LedgerService
+from app.Services.ReferenceService import ReferenceService
 from app.Services.UnitDetailsService import lock_unit
 from app.Utils.Enums import UnitStatus
 from app.Utils.Helpers import is_buying_staff
-from app.Utils.catalog_normalize import normalize_make, unit_slug
+from app.Utils.catalog_normalize import unit_slug
 
 JST = timezone(timedelta(hours=9))
 _BEFORE_PURCHASE = (UnitStatus.OFFERED, UnitStatus.VALUED, UnitStatus.DECLINED)
@@ -47,9 +48,9 @@ class BuyingService:
         be attached to a seller whose identity we already checked."""
         if not data.already_owned and not data.seller_name:
             raise _invalid("Enter the seller's name, or say that the unit is already ours.")
-        make = normalize_make(data.make)
+        names = ReferenceService.translate({"make": data.make, "model": data.model}, db)
         unit = Unit(
-            slug=unit_slug(make, data.model), category=data.category, make=make, model=data.model, year=data.year,
+            slug=unit_slug(**names), category=data.category, **names, year=data.year,
             chassis_number=data.chassis_number or None,
             status=UnitStatus.DRAFT if data.already_owned else UnitStatus.OFFERED,
         )

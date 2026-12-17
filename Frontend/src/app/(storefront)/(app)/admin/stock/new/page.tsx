@@ -1,10 +1,12 @@
 import { IntakeForm } from '@/components/admin/IntakeForm';
+import { getTermsServer } from '@/services/reference';
 
-export default function NewUnitPage() {
+export default async function NewUnitPage() {
+  const terms = await getTermsServer();
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight text-ink">Add a unit</h1>
-      <IntakeForm />
+      <IntakeForm terms={terms} />
     </div>
   );
 }

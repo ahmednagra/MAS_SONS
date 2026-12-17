@@ -59,7 +59,7 @@ def test_enquiry_becomes_a_hidden_offered_unit_with_everything_attached(db, stor
     lead = db.get(BuybackLead, _send(db, _form(), [JPEG, JPEG]))
     unit = db.get(Unit, lead.unit_id)
     assert (unit.status, unit.category, unit.make, unit.year, unit.operating_hours, unit.mileage_km) == (
-        "offered", "equipment", "コマツ", 2012, 8200, None)
+        "offered", "equipment", "Komatsu", 2012, 8200, None)
     trade = AdminBuyingController.get(unit.id, db)
     assert (trade.channel, trade.seller.name, trade.seller.phone) == ("web", "鈴木 一郎", "090-5555-0001")
     assert trade.enquiry.vehicle_or_equipment_description == "コマツ / PC200-8 / 2012年式 / 8,200時間\n油圧に少し漏れがあります"

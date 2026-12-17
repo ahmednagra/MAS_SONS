@@ -32,5 +32,6 @@ from app.Models.notifications import Notification
 from app.Models.notification_preferences import NotificationPreference
 from app.Models.email_logs import EmailLog
 from app.Models.audit_logs import AuditLog
+from app.Models.reference_terms import ReferenceName, ReferenceTerm
 
-__all__ = ["Base", "User", "AuthIdentity", "MagicLinkToken", "RefreshToken", "Unit", "UnitImage", "UnitStatusHistory", "Party", "UnitTrade", "UnitCost", "LedgerEntry", "Feature", "UnitFeature", "QuoteRequest", "SourcingRequest", "Order", "OrderFulfillmentDetail", "BuybackLead", "BuybackLeadPhoto", "Favorite", "SavedSearch", "Review", "ReviewPhoto", "ReviewReport", "Destination", "WebSocketConnectionLog", "Notification", "NotificationPreference", "EmailLog", "AuditLog"]
+__all__ = ["Base", "User", "AuthIdentity", "MagicLinkToken", "RefreshToken", "Unit", "UnitImage", "UnitStatusHistory", "Party", "UnitTrade", "UnitCost", "LedgerEntry", "Feature", "UnitFeature", "QuoteRequest", "SourcingRequest", "Order", "OrderFulfillmentDetail", "BuybackLead", "BuybackLeadPhoto", "Favorite", "SavedSearch", "Review", "ReviewPhoto", "ReviewReport", "Destination", "WebSocketConnectionLog", "Notification", "NotificationPreference", "EmailLog", "AuditLog", "ReferenceTerm", "ReferenceName"]

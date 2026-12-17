@@ -42,7 +42,7 @@ def test_first_contact_to_sale(db):
         category="equipment", make="コマツ", model="PC200-8", seller_name="鈴木建設", seller_phone="03-1234-5678",
         channel="line", asking_price_jpy=3_000_000), staff, db)
     unit = db.get(Unit, created.id)
-    assert unit.status == "offered" and unit.slug.startswith("pc200-8-") and created.price_usd is None
+    assert unit.status == "offered" and unit.slug.startswith("komatsu-pc200-8-") and created.price_usd is None
 
     _refused(lambda: _move(db, unit, staff, "valued"), 409, "offer")
     BuyingService.update(unit.id, TradeUpdate(offer_price_jpy=2_000_000), db)

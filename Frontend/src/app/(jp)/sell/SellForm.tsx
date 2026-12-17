@@ -23,9 +23,11 @@ function Text({ label, ...props }: ComponentProps<'input'> & { label: string; na
   return <Field label={label} required={props.required}><input {...props} className={CONTROL} /></Field>;
 }
 
+export type Suggestions = Record<'vehicle' | 'equipment', { make: string[]; model: string[] }>;
+
 interface Photo { id: string; blob: Blob; url: string }
 
-export function SellForm({ privacy }: { privacy: string }) {
+export function SellForm({ privacy, suggestions }: { privacy: string; suggestions: Suggestions }) {
   const [category, setCategory] = useState<'vehicle' | 'equipment'>('vehicle');
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [photoNote, setPhotoNote] = useState<string>();
@@ -115,9 +117,11 @@ export function SellForm({ privacy }: { privacy: string }) {
         </div>
       </fieldset>
 
+      <datalist id="makes">{suggestions[category].make.map((name) => <option key={name} value={name} />)}</datalist>
+      <datalist id="models">{suggestions[category].model.map((name) => <option key={name} value={name} />)}</datalist>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Text label="メーカー" name="make" required maxLength={100} placeholder={vehicle ? '例：トヨタ' : '例：コマツ'} />
-        <Text label={vehicle ? '車種' : '機種・型式'} name="model" required maxLength={200} placeholder={vehicle ? '例：ハイエース' : '例：PC200-8'} />
+        <Text label="メーカー" name="make" list="makes" required maxLength={100} placeholder={vehicle ? '例：トヨタ' : '例：コマツ'} />
+        <Text label={vehicle ? '車種' : '機種・型式'} name="model" list="models" required maxLength={200} placeholder={vehicle ? '例：ハイエース' : '例：PC200-8'} />
         <Text label="年式（西暦）" name="year" inputMode="numeric" maxLength={10} placeholder="例：2012" />
         <Text label={vehicle ? '走行距離（km）' : '稼働時間（h）'} name="usage" inputMode="numeric" maxLength={15} placeholder={vehicle ? '例：85,000' : '例：6,200'} />
         <Field label="動かせますか">

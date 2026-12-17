@@ -7,6 +7,7 @@ import { getCurrentUser } from '@/lib/get-current-user';
 import { isBuyingStaff } from '@/lib/buying';
 import { isPublicStatus } from '@/lib/unit-status';
 import { getTradeServer } from '@/services/buying';
+import { getTermsServer } from '@/services/reference';
 import { BuyingPanel } from '@/components/admin/BuyingPanel';
 import { EnquiryCard } from '@/components/admin/EnquiryCard';
 import { CostsPanel } from '@/components/admin/CostsPanel';
@@ -26,6 +27,7 @@ async function UnitContent({ params }: { params: Promise<{ slug: string }> }) {
   const unit = await getAdminUnitBySlugServer(slug, token);
   if (!unit) notFound();
   const trade = isBuyingStaff(await getCurrentUser()) ? await getTradeServer(unit.id, token) : null;
+  const terms = await getTermsServer();
   // Whichever is being worked on comes first: the purchase until we own the unit, then the listing.
   const undecided = ['offered', 'valued', 'declined'].includes(unit.status);
   const buying = trade && (
@@ -47,7 +49,7 @@ async function UnitContent({ params }: { params: Promise<{ slug: string }> }) {
       {undecided && buying}
       <PhotosPanel unit={unit} />
       <SheetPanel unit={unit} />
-      <UnitDetailsForm unit={unit} />
+      <UnitDetailsForm unit={unit} terms={terms} />
       {!undecided && buying}
     </>
   );

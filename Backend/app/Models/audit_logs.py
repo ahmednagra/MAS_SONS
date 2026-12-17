@@ -31,7 +31,7 @@ class AuditLog(Base):
         PrimaryKeyConstraint("id", "created_at"),
         CheckConstraint(
             "entity_type IN "
-            "('unit','quote_request','sourcing_request','buyback_lead','review','user','order')",
+            "('unit','quote_request','sourcing_request','buyback_lead','review','user','order','reference_term')",
             name="ck_audit_logs_entity_type",
         ),
         CheckConstraint("action IN ('create','update','delete')", name="ck_audit_logs_action"),

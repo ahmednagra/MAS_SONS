@@ -14,6 +14,7 @@ from app.Schemas.stock import (
     StockFacetsResponse, StockListResponse, StockSearchParams, UnitImageResponse,
     UnitInsightsResponse, StaffStockListResponse, StaffUnitResponse, StaffUnitSummary, UnitResponse, UnitSummaryResponse,
 )
+from app.Services.ReferenceService import ReferenceService
 from app.Utils.Enums import PUBLIC_UNIT_STATUSES, UnitStatus
 from app.Utils.Query import keyset_page
 
@@ -92,6 +93,7 @@ class StockService:
             pattern = f"%{escaped}%"
             conditions["keyword"] = or_(
                 Unit.make.ilike(pattern, escape="\\"), Unit.model.ilike(pattern, escape="\\"), Unit.description.ilike(pattern, escape="\\"),
+                ReferenceService.matches(params.keyword),
             )
         conditions.pop(exclude, None)
         return conditions
@@ -346,7 +348,7 @@ class StockService:
             .order_by(Unit.id.desc())
             .limit(INSIGHT_SAMPLE_LIMIT)
         )
-        # make/body_type are canonical on every write path (app/Utils/catalog_normalize.py), so exact equality is correct here and can use idx_units_make_model.
+        # make/body_type of a published unit always come from reference_terms, so exact equality is correct here and can use idx_units_make_model.
         scopes = (
             ("model", f"{unit.make} {unit.model}", (Unit.make == unit.make, Unit.model == unit.model)),
             ("body_type", f"{unit.body_type} · all makes", (Unit.body_type == unit.body_type,)),

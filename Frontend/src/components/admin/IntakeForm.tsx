@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { addUnit } from '@/app/(storefront)/(app)/admin/buying-actions';
 import { CHANNEL_LABEL } from '@/lib/buying';
-import { FieldGrid, SaveBar, SelectField, TextField } from './fields';
+import { termsOf } from '@/lib/names';
+import type { Term } from '@/types/reference';
+import { FieldGrid, NameInput, SaveBar, SelectField, TextField } from './fields';
 import { useAdminForm } from './useAdminForm';
 
-export function IntakeForm() {
+export function IntakeForm({ terms }: { terms: Term[] }) {
   const router = useRouter();
   const [owned, setOwned] = useState(false);
   const { onSubmit, pending, outcome } = useAdminForm(
@@ -35,8 +37,8 @@ export function IntakeForm() {
         <h2 id="unit-heading" className="text-lg font-semibold text-ink">Unit</h2>
         <FieldGrid>
           <SelectField label="Type" name="category" options={{ vehicle: 'Vehicle', equipment: 'Heavy equipment' }} empty={null} />
-          <TextField label="Make" name="make" required />
-          <TextField label="Model" name="model" required />
+          <NameInput label="Make" name="make" terms={termsOf(terms, 'make')} required />
+          <NameInput label="Model" name="model" terms={termsOf(terms, 'model')} required />
           <TextField label="Year (if known)" name="year" inputMode="numeric" />
           <TextField label="Chassis or serial no. (if known)" name="chassis_number" />
         </FieldGrid>

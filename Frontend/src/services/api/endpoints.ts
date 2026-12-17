@@ -29,6 +29,13 @@ export const ENDPOINTS = {
     LEDGER_EXPORT: '/admin/ledger/export',
     LEDGER_CORRECT: (id: string) => `/admin/ledger/${id}/corrections`,
   },
+  // Names in English and Japanese: makes, models, types, fuels, drivetrains, ports.
+  REFERENCE: {
+    LIST: '/reference',
+    ADMIN_LIST: (kind: string) => `/admin/reference?kind=${kind}`,
+    ADMIN_ADD: '/admin/reference',
+    ADMIN_TERM: (id: string) => `/admin/reference/${id}`,
+  },
   SOURCING_REQUESTS: {
     CREATE: '/sourcing-requests',
   },

@@ -1,4 +1,5 @@
 # Getting a unit ready for buyers: its photos, its inspection sheet, and nothing claimed that staff didn't enter.
+import re
 import sys
 from contextlib import nullcontext
 
@@ -137,7 +138,7 @@ def test_a_replaced_or_removed_sheet_is_really_deleted(db, storage, staff):
 
 
 @pytest.mark.parametrize("over, says", [
-    ({"repair_history": None}, "repair history"), ({"make": "コマツ"}, "make in English"), ({"model": "ﾊｲｴｰｽ"}, "model in English"),
+    ({"repair_history": None}, "repair history"), ({"make": "架空重機"}, "make from the list of names"), ({"model": "ﾊｲｴｰｽ"}, "model in English"),
     ({}, None), ({"repair_history": True}, None),
 ])
 def test_publishing_needs_an_answer_on_repairs_and_english_names(db, staff, over, says):
@@ -156,12 +157,13 @@ def test_new_units_make_no_claim_about_repairs(db):
     assert unit.repair_history is None
 
 
-def test_english_name_gives_an_unpublished_unit_a_readable_address(db, staff):
-    unit = BuyingService.intake(UnitIntake(category="equipment", make="コマツ", model="ブルドーザー", already_owned=True), db)
+@pytest.mark.parametrize("make, words", [("コマツ", "komatsu"), ("架空重機", "unit")])
+def test_english_name_gives_an_unpublished_unit_a_readable_address(db, staff, make, words):
+    unit = BuyingService.intake(UnitIntake(category="equipment", make=make, model="ブルドーザー", already_owned=True), db)
     db.flush()
     old = unit.slug
-    assert old.startswith("unit-")
+    assert re.fullmatch(rf"{words}-[0-9a-f]{{8}}", old)
     AdminStockController.update_details(unit.id, UnitDetailsUpdate(make="Komatsu", model="D65"), staff, db)
-    assert unit.slug == f"komatsu-d65-{old[5:]}"
+    assert unit.slug == f"komatsu-d65-{old[-8:]}"
     AdminStockController.update_details(unit.id, UnitDetailsUpdate(model="D85"), staff, db)
-    assert unit.slug == f"komatsu-d65-{old[5:]}"  # links already shared keep working
+    assert unit.slug == f"komatsu-d65-{old[-8:]}"  # links already shared keep working

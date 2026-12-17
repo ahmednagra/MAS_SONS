@@ -3,11 +3,12 @@
 from routes.api import health
 from routes.api.v0 import (
     auth, buyback_leads, destinations, favorites, notifications, orders,
-    quote_requests, reviews, saved_searches, sourcing_requests, stock, uploads, websocket,
+    quote_requests, reference, reviews, saved_searches, sourcing_requests, stock, uploads, websocket,
 )
 from routes.api.v0.admin import (
     buyback_leads as admin_buyback_leads, buying as admin_buying, destinations as admin_destinations,
-    logs as admin_logs, orders as admin_orders, reviews as admin_reviews, stock as admin_stock,
+    logs as admin_logs, orders as admin_orders, reference as admin_reference, reviews as admin_reviews,
+    stock as admin_stock,
 )
 from routes.api.v0.internal import jobs as internal_jobs
 from config.settings import settings
@@ -22,12 +23,14 @@ def setup_api_routes(app):
         auth.router, stock.router, quote_requests.router, sourcing_requests.router,
         orders.router, buyback_leads.router, destinations.router, reviews.router,
         favorites.router, saved_searches.router, notifications.router, uploads.router,
+        reference.router,
     ):
         app.include_router(router, prefix=settings.API_V0_STR)
 
     for router in (
         admin_buying.router, admin_stock.router, admin_orders.router, admin_reviews.router,
         admin_buyback_leads.router, admin_destinations.router, admin_logs.router,
+        admin_reference.router,
     ):
         app.include_router(router, prefix=settings.API_V0_STR)
 
