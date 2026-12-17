@@ -1,7 +1,7 @@
 # app/Utils/dictionaries/__init__.py
 
 """
-Default/seed data module — real reference data transformed from Backend/Docs/data for
+Default/seed data module — real reference data transformed from docs/backend/data for
 seeders/ (units, unit_images, features, unit_features). Mirrors echooo-backend's own
 app/Utils/dictionaries/ package exactly: pure static data here, seeding logic in
 app/Utils/db_initialization/.

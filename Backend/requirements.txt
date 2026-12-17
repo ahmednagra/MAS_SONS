@@ -5,10 +5,15 @@ psycopg[binary]
 alembic
 redis[hiredis]
 pydantic-settings
+# EmailStr in app/Schemas/* needs this; pydantic does not install it on its own
+email-validator
+# UploadFile / File(...) in routes/api/v0/uploads.py and admin/stock.py need this to parse multipart bodies
+python-multipart
 jinja2
 
 # Auth (databaseschema.md §1) — password hashing, JWT, Google OAuth verification
 passlib
 argon2-cffi
 python-jose[cryptography]
-google-auth
+# [requests] extra: AuthService uses google.auth.transport.requests
+google-auth[requests]

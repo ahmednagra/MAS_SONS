@@ -1,0 +1,30 @@
+# Unit lifecycle
+
+One record follows a vehicle or machine from first seller contact to sale ([ADR 0001](../decisions/0001-lifecycle-and-scope.md), Decision 1).
+The rules live in `Backend/app/Utils/Enums.py`.
+
+| Status | Meaning | Buyers see it | Can move to |
+|---|---|---|---|
+| offered | A seller has contacted us | No | valued, declined |
+| valued | We have given them a price | No | purchased, declined |
+| declined | We passed, or they refused | No | final |
+| purchased | Bought, not yet collected | No | draft, archived |
+| draft | In the yard, being prepared. New units start here | No | available, archived |
+| available | On the website | **Yes** | reserved, sold, unavailable |
+| reserved | On the website, held for a buyer | **Yes** | sold, available, unavailable |
+| sold | Sold | No | final |
+| unavailable | Withdrawn for now | No | available, draft, archived |
+| archived | Closed, kept for the record | No | final |
+
+Don't add a status without an ADR.
+
+## Rules for code
+
+- **Buyer-facing queries on `units` must include `StockService._public()`.** Use `StockService.require_public()` before
+  accepting a unit id from a buyer. A hidden unit answers 404, the same as one that doesn't exist.
+- Staff read through `/admin/stock`, never the public endpoints.
+- Change a status only through `UnitStatusService.change()`. It locks the row, checks the move, rejects a change made from an
+  out-of-date page (409) and writes `unit_status_history`, which is kept permanently.
+- A cached page that lists units needs `cacheTag('stock')`, or a hidden unit stays on it until the cache expires.
+
+`tests/stock/test_lifecycle.py` checks every status against every buyer path. Add new buyer paths there.

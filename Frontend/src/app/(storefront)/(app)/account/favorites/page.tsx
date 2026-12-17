@@ -20,6 +20,15 @@ async function FavoritesContent() {
   const favorites = await getFavoritesServer(token!);
   const units = await getUnitsByIdsServer(favorites.map((f) => f.unit_id));
 
+  if (favorites.length && !units.length) {
+    return (
+      <p className="mt-4 text-sm text-sub">
+        The units you saved are no longer available —{' '}
+        <Link href="/stock" className="font-medium text-ink underline underline-offset-2">browse current stock</Link>.
+      </p>
+    );
+  }
+
   if (!units.length) {
     return (
       <p className="mt-4 text-sm text-sub">

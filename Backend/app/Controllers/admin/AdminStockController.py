@@ -5,14 +5,57 @@ from sqlalchemy.orm import Session
 from typing import Optional
 
 from app.Models import Unit, User
-from app.Schemas.stock import UnitImageResponse, UnitPriceUpdate, UnitResponse
+from app.Schemas.stock import (
+    AdminUnitResponse, StockListResponse, StockSearchParams, UnitImageResponse, UnitPriceUpdate, UnitResponse,
+    UnitStatusUpdate,
+)
 from app.Services.StockService import StockService
+from app.Services.UnitStatusService import UnitStatusService
 from app.Services.UploadService import UploadService
 from app.Utils import Audit
+from app.Utils.Enums import UnitStatus
 from app.Utils.Logger import logger
 
 
 class AdminStockController:
+    @staticmethod
+    def search(params: StockSearchParams, statuses: Optional[list[UnitStatus]], db: Session) -> StockListResponse:
+        try:
+            return StockService.search(params, db, statuses=statuses or None)
+        except HTTPException:
+            raise
+        except Exception as e:
+            logger.error(f"Error in admin search: {e}")
+            raise
+
+    @staticmethod
+    def get_by_slug(slug: str, db: Session) -> AdminUnitResponse:
+        try:
+            return UnitStatusService.admin_detail(db, Unit.slug == slug)
+        except HTTPException:
+            raise
+        except Exception as e:
+            logger.error(f"Error in admin get_by_slug: {e}")
+            raise
+
+    @staticmethod
+    def change_status(id: int, data: UnitStatusUpdate, staff: User, db: Session) -> AdminUnitResponse:
+        try:
+            UnitStatusService.change(id, data, staff, db)
+            Audit.record(
+                db, entity_type="unit", entity_id=id, action="update", actor_type="staff", actor_user_id=staff.id,
+                changed_fields={"status": {"from": data.expected_status, "to": data.status}},
+            )
+            db.commit()
+            return UnitStatusService.admin_detail(db, Unit.id == id)
+        except HTTPException:
+            db.rollback()
+            raise
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Error in change_status: {e}")
+            raise
+
     @staticmethod
     def update_price(id: int, data: UnitPriceUpdate, staff: User, db: Session) -> UnitResponse:
         try:
@@ -80,8 +123,7 @@ class AdminStockController:
                 actor_user_id=staff.id, changed_fields={"auction_sheet_url": url},
             )
             db.commit()
-            unit = db.get(Unit, id)
-            return StockService.get_by_slug(unit.slug, db)
+            return StockService.get_for_staff(db, Unit.id == id)
         except HTTPException:
             db.rollback()
             raise

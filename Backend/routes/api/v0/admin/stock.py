@@ -1,17 +1,43 @@
 # routes/api/v0/admin/stock.py
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.Controllers.admin.AdminStockController import AdminStockController
 from app.Core.Storage.uploads import read_bounded
 from app.Models import User
-from app.Schemas.stock import UnitImageResponse, UnitPriceUpdate, UnitResponse
+from app.Schemas.stock import (
+    AdminUnitResponse, StockListResponse, StockSearchParams, UnitImageResponse, UnitPriceUpdate, UnitResponse,
+    UnitStatusUpdate,
+)
+from app.Utils.Enums import UnitStatus
 from app.Utils.Helpers import require_staff
 from config.database import get_db
 
 router = APIRouter(prefix="/admin/stock", tags=["Admin - Stock"])
+
+
+@router.get("", response_model=StockListResponse)
+def list_units(
+    params: StockSearchParams = Depends(), status: Optional[list[UnitStatus]] = Query(default=None),
+    staff: User = Depends(require_staff), db: Session = Depends(get_db),
+):
+    """Every unit whatever its status; repeat ?status= to narrow."""
+    return AdminStockController.search(params, status, db)
+
+
+@router.get("/{slug}", response_model=AdminUnitResponse)
+def get_unit_for_staff(slug: str, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    return AdminStockController.get_by_slug(slug, db)
+
+
+@router.patch("/{id}/status", response_model=AdminUnitResponse)
+def change_unit_status(
+    id: int, data: UnitStatusUpdate, staff: User = Depends(require_staff), db: Session = Depends(get_db),
+):
+    """Move a unit along its lifecycle. 409 if the move is not allowed or someone else moved it first."""
+    return AdminStockController.change_status(id, data, staff, db)
 
 
 @router.patch("/{id}/price", response_model=UnitResponse)

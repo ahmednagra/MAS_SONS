@@ -14,6 +14,7 @@ from app.Schemas.stock import (
     StockFacetsResponse, StockListResponse, StockSearchParams, UnitImageResponse,
     UnitInsightsResponse, UnitPriceUpdate, UnitResponse, UnitSummaryResponse,
 )
+from app.Utils.Enums import PUBLIC_UNIT_STATUSES, UnitStatus
 
 # These lists feed the storefront's filter <select>s, so they must carry every distinct value in
 # stock — a make missing here is a make the buyer can never filter by. Distinct makes / body
@@ -95,9 +96,14 @@ class StockService:
         return conditions
 
     @staticmethod
-    def search(params: StockSearchParams, db: Session) -> StockListResponse:
+    def search(
+        params: StockSearchParams, db: Session, *, statuses: Optional[Sequence[UnitStatus]] = PUBLIC_UNIT_STATUSES,
+    ) -> StockListResponse:
+        """Public by default. Staff callers pass the statuses they want, or None for every one."""
         # Every filter maps to an indexed units column (idx_units_status_category, idx_units_make_model, idx_units_grade, idx_units_price).
         stmt = select(Unit).where(Unit.deleted_at.is_(None), *StockService._filters(params).values())
+        if statuses is not None:
+            stmt = stmt.where(Unit.status.in_(statuses))
 
         # First page only: a bounded count so the client can say "1-24 of N".
         total = None
@@ -176,13 +182,19 @@ class StockService:
         return items
 
     @staticmethod
-    def _active():
-        """The storefront's definition of "in stock": live row, status in_stock."""
-        return (Unit.deleted_at.is_(None), Unit.status == "in_stock")
+    def _public():
+        """What a buyer may see. Every buyer-facing query on units must include this."""
+        return (Unit.deleted_at.is_(None), Unit.status.in_(PUBLIC_UNIT_STATUSES))
+
+    @staticmethod
+    def require_public(unit_id: int, db: Session) -> None:
+        """404 unless buyers can see this unit; a hidden unit must look the same as a missing one."""
+        if db.execute(select(Unit.id).where(Unit.id == unit_id, *StockService._public())).first() is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unit not found")
 
     @staticmethod
     def count(db: Session) -> StockCountResponse:
-        total = db.execute(select(func.count(Unit.id)).where(*StockService._active())).scalar_one()
+        total = db.execute(select(func.count(Unit.id)).where(*StockService._public())).scalar_one()
         return StockCountResponse(count=int(total))
 
     @staticmethod
@@ -191,19 +203,19 @@ class StockService:
         body-type lists exclude their own filter so the user can still switch selection.
         Bounded GROUP BY / MIN / MAX over indexed columns; no unit rows are materialised."""
         params = params or StockSearchParams()
-        active = StockService._active()
+        public = StockService._public()
         filters = StockService._filters(params)
-        scoped = active + tuple(filters.values())
+        scoped = public + tuple(filters.values())
 
         # Vehicle/equipment split ignores the category filter (it *is* the category picker).
         by_category = dict(db.execute(
             select(Unit.category, func.count(Unit.id))
-            .where(*active, *StockService._filters(params, exclude="category").values())
+            .where(*public, *StockService._filters(params, exclude="category").values())
             .group_by(Unit.category)
         ).all())
 
         def grouped(column, limit: Optional[int], exclude: str):
-            conditions = active + tuple(StockService._filters(params, exclude=exclude).values())
+            conditions = public + tuple(StockService._filters(params, exclude=exclude).values())
             stmt = (
                 select(column, func.count(Unit.id))
                 .where(*conditions, column.is_not(None))
@@ -256,7 +268,7 @@ class StockService:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"At most {MAX_BY_IDS} ids per request")
 
         rows = db.execute(
-            select(Unit).where(Unit.id.in_(ids), Unit.deleted_at.is_(None))
+            select(Unit).where(Unit.id.in_(ids), *StockService._public())
         ).scalars().all()
         by_id = {u.id: u for u in rows}
         ordered = [by_id[i] for i in ids if i in by_id]  # preserve caller-supplied order
@@ -264,9 +276,18 @@ class StockService:
 
     @staticmethod
     def get_by_slug(slug: str, db: Session) -> UnitResponse:
+        return StockService._to_response(StockService._load_detail(db, Unit.slug == slug, *StockService._public()))
+
+    @staticmethod
+    def get_for_staff(db: Session, *condition) -> UnitResponse:
+        """The same detail whatever the status. Staff callers only."""
+        return StockService._to_response(StockService._load_detail(db, *condition, Unit.deleted_at.is_(None)))
+
+    @staticmethod
+    def _load_detail(db: Session, *conditions) -> Unit:
         stmt = (
             select(Unit)
-            .where(Unit.slug == slug, Unit.deleted_at.is_(None))
+            .where(*conditions)
             .options(
                 selectinload(Unit.images),
                 selectinload(Unit.unit_features).joinedload(UnitFeature.feature),
@@ -275,7 +296,10 @@ class StockService:
         unit = db.execute(stmt).unique().scalar_one_or_none()
         if unit is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unit not found")
+        return unit
 
+    @staticmethod
+    def _to_response(unit: Unit) -> UnitResponse:
         response = UnitResponse.model_validate(unit)
         # Pydantic doesn't validate on plain attribute assignment (validate_assignment is off by default) — model_validate() each raw ORM row explicitly, not…
         response.images = [
@@ -291,7 +315,7 @@ class StockService:
     def insights(slug: str, db: Session) -> UnitInsightsResponse:
         """Market position + comparables + shipping + equipment vocabulary for one unit's detail page."""
         unit = db.execute(
-            select(Unit).where(Unit.slug == slug, Unit.deleted_at.is_(None))
+            select(Unit).where(Unit.slug == slug, *StockService._public())
         ).scalar_one_or_none()
         if unit is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unit not found")
@@ -302,7 +326,7 @@ class StockService:
 
         base = (
             select(Unit.id, Unit.slug, Unit.year, Unit.price_usd, usage_col.label("usage"), Unit.auction_grade)
-            .where(*StockService._active(), Unit.id != unit.id, Unit.category == unit.category)
+            .where(*StockService._public(), Unit.id != unit.id, Unit.category == unit.category)
             .order_by(Unit.id.desc())
             .limit(INSIGHT_SAMPLE_LIMIT)
         )
@@ -381,4 +405,4 @@ class StockService:
         unit.price_usd = data.price_usd
         db.commit()
         db.refresh(unit)
-        return StockService.get_by_slug(unit.slug, db)
+        return StockService.get_for_staff(db, Unit.id == id)

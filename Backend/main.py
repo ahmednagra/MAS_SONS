@@ -8,13 +8,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from config.settings import settings
-from config.database import get_db, engine, ensure_postgres_extensions
+from config.database import get_db, engine
 from app.Middleware.error_handlers import register_error_handlers
 from app.Middleware.request_logging import RequestLoggingMiddleware
-from app.Models import Base
 from app.Utils.Logger import logger
 from app.Utils.db_init import initialize_all_default_data
-from app.Utils.partitioning import ensure_all_partitions, ensure_partitioned_tables
+from app.Utils.migrations import assert_schema_current
+from app.Utils.partitioning import ensure_all_partitions
 from app.WebSocket.backplane import start_backplane_listener
 from app.WebSocket.manager import manager
 from app.WebSocket.publisher import set_main_loop
@@ -23,10 +23,8 @@ from routes import setup_api_routes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: provision required Postgres extensions, create any table that doesn't exist yet, then seed default data.
-    ensure_postgres_extensions()
-    ensure_partitioned_tables(engine)
-    Base.metadata.create_all(bind=engine, checkfirst=True)
+    # Startup never changes the schema: scripts/migrate_db.py does that before the app starts. Refuse to run on a stale one.
+    assert_schema_current(engine)
     ensure_all_partitions(engine)
     logger.info(
         f"{settings.APP_NAME} starting",

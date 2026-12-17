@@ -1,5 +1,8 @@
 # M.A.S & SONS 株式会社 — PROJECT ARCHITECTURE
 
+> **Planning document.** Written before the code existed. The [ADRs](../decisions/) and the running code take
+> precedence. See [docs/README.md](../README.md) for what has been built.
+
 ## Production Architecture & Engineering Blueprint
 ### Next-Generation Japanese Automotive & Heavy Equipment Digital Platform
 ### Target Horizon: 2026 → 2036

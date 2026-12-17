@@ -41,6 +41,9 @@ class OrderResponse(BaseModel):
     shipping_status: str
     shipping_status_updated_at: Optional[datetime] = None
     created_at: datetime
+    unit_make: Optional[str] = None
+    unit_model: Optional[str] = None
+    unit_year: Optional[int] = None
 
 
 class OrderShippingStatusUpdate(BaseModel):

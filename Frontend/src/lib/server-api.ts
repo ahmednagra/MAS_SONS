@@ -1,5 +1,6 @@
 // src/lib/server-api.ts
 // Server-side FastAPI client: bounded timeout, request-id correlation, and one explanatory log line per failure.
+import 'server-only'; // fails the build if a browser bundle ever pulls this in
 import { env } from '@/lib/env';
 import { ApiError, type ApiResult } from '@/lib/api-result';
 import { logger } from '@/lib/logger';

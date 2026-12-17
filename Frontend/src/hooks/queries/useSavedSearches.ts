@@ -2,7 +2,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys, STALE_TIMES, GC_TIMES } from '@/lib/react-query';
 import { useSessionKey } from './useSessionKey';
-import { getSavedSearches, createSavedSearch, deleteSavedSearch } from '@/services/saved-searches';
+import { getSavedSearches, createSavedSearch, deleteSavedSearch } from '@/services/saved-searches/saved-searches.client';
 import type { SavedSearch, SavedSearchCreate } from '@/types/saved-searches';
 
 const savedSearchesOptions = (sessionKey: string) =>

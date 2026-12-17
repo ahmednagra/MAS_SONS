@@ -1,6 +1,6 @@
 # config/database.py
 # SQLAlchemy engine + session factory, pool sizing (directorystructure.md § connection pooling).
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 
 from config.settings import settings
@@ -39,9 +39,3 @@ def get_db() -> Session:
         yield db
     finally:
         db.close()
-
-
-def ensure_postgres_extensions() -> None:
-    """Create every Postgres extension a Model column type depends on."""
-    with engine.begin() as conn:
-        conn.execute(text("CREATE EXTENSION IF NOT EXISTS citext"))

@@ -4,7 +4,10 @@ import type { Destination } from './destinations';
 export type UnitCategory = 'vehicle' | 'equipment';
 export type SteeringPosition = 'LHD' | 'RHD';
 export type AuctionGrade = '5' | '4.5' | '4' | '3.5' | '3' | 'R' | 'RA';
-export type UnitStatus = 'in_stock' | 'sold' | 'sourcing';
+// Buyers only ever receive 'available' and 'reserved'; the rest reach staff screens only.
+export type UnitStatus =
+  | 'offered' | 'valued' | 'declined' | 'purchased' | 'draft'
+  | 'available' | 'reserved' | 'sold' | 'unavailable' | 'archived';
 export type PhotoType = 'exterior' | 'interior' | 'engine_bay' | 'undercarriage' | 'odometer' | 'other';
 export type FeatureCategory = 'comfort' | 'safety' | 'exterior' | 'mechanical' | 'equipment_attachment';
 
@@ -60,6 +63,28 @@ export interface Unit extends UnitSummary {
   features: Feature[];
 }
 
+export interface UnitStatusChange {
+  id: number;
+  from_status: UnitStatus;
+  to_status: UnitStatus;
+  note?: string | null;
+  changed_by_name?: string | null;
+  created_at: string;
+}
+
+// AdminUnitResponse — staff only.
+export interface AdminUnit extends Unit {
+  next_statuses: UnitStatus[];
+  status_history: UnitStatusChange[];
+}
+
+export interface UnitStatusUpdate {
+  status: UnitStatus;
+  /** The status on screen when the change was made; the API answers 409 if it has moved on. */
+  expected_status: UnitStatus;
+  note?: string;
+}
+
 // UnitPriceUpdate (app/Schemas/stock.py) — the only field PATCH /admin/stock/{id}/price accepts.
 export interface UnitPriceUpdate {
   price_usd: number;
@@ -85,6 +110,10 @@ export interface StockSearchParams {
   /** Sort-column value of the last unit on the previous page (non-newest sorts). */
   cursor_value?: string;
   limit?: number;
+}
+
+export interface AdminStockSearchParams extends StockSearchParams {
+  status?: UnitStatus;
 }
 
 export interface StockListResponse {

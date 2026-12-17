@@ -2,7 +2,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys, STALE_TIMES, GC_TIMES } from '@/lib/react-query';
 import { useSessionKey } from './useSessionKey';
-import { getNotifications, markNotificationRead, markAllNotificationsRead } from '@/services/notifications';
+import { getNotifications, markNotificationRead, markAllNotificationsRead } from '@/services/notifications/notifications.client';
 import type { Notification, NotificationListResponse } from '@/types/notifications';
 
 const notificationsOptions = (sessionKey: string) =>

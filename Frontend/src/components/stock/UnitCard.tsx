@@ -18,8 +18,7 @@ export interface UnitCardProps {
 }
 
 function statusTag(unit: UnitSummary, nowMs?: number): string | null {
-  if (unit.status === 'sold') return 'Sold';
-  if (unit.status === 'sourcing') return 'Sourcing';
+  if (unit.status === 'reserved') return 'Reserved';
   if (nowMs != null && nowMs - Date.parse(unit.created_at) < NEW_WINDOW_MS) return 'New';
   return null;
 }

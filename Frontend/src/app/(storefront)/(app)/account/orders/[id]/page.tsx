@@ -5,7 +5,6 @@ import { notFound, redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/get-current-user';
 import { getAccessToken } from '@/lib/session';
 import { getOrderServer } from '@/services/orders';
-import { getUnitsByIdsServer } from '@/services/stock/stock.server';
 import { OrderFulfillmentForm } from '@/components/account/OrderFulfillmentForm';
 
 export const metadata: Metadata = { title: 'Order details — M.A.S & SONS' };
@@ -26,12 +25,10 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
   const order = await getOrderServer(id, token!);
   if (!order) notFound();
 
-  const [unit] = await getUnitsByIdsServer([order.unit_id]);
-
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight text-ink">
-        {unit ? `${unit.year} ${unit.make} ${unit.model}` : `Order #${order.id}`}
+        {order.unit_make ? `${order.unit_year} ${order.unit_make} ${order.unit_model}` : `Order #${order.id}`}
       </h1>
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
         <div>

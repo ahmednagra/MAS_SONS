@@ -57,7 +57,7 @@ def test_facets_list_every_make_body_type_and_fuel_in_stock(db):
     from app.Models import Unit
 
     facets = StockService.facets(db)
-    active = (Unit.deleted_at.is_(None), Unit.status == "in_stock")
+    active = (Unit.deleted_at.is_(None), Unit.status.in_(("available", "reserved")))
     for column, listed in ((Unit.make, facets.makes), (Unit.body_type, facets.body_types), (Unit.fuel_type, facets.fuel_types)):
         distinct = db.execute(select(func.count(func.distinct(column))).where(*active, column.is_not(None))).scalar_one()
         assert len(listed) == distinct, f"{column.key}: {len(listed)} listed, {distinct} distinct in stock"

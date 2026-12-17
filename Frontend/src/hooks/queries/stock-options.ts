@@ -4,7 +4,7 @@
 // it in the same file as useStockList's 'use client' directive would taint this export too.
 import { queryOptions } from '@tanstack/react-query';
 import { queryKeys, STALE_TIMES, GC_TIMES } from '@/lib/react-query';
-import { getStockFacets, getStockList } from '@/services/stock';
+import { getStockFacets, getStockList } from '@/services/stock/stock.client';
 import type { StockFacets, StockSearchParams } from '@/types/stock';
 
 export const stockListOptions = (params: StockSearchParams) =>

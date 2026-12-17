@@ -1,6 +1,6 @@
 # M.A.S & SONS Backend — Directory Structure & Architecture
 
-**Status**: design doc — no backend code exists yet. This defines what to build.
+**Status**: design reference. The backend is built along these lines; where it differs, the code wins.
 **Stack**: FastAPI · SQLAlchemy 2 (sync `Session`) · PostgreSQL (Cloud SQL) · Alembic · Redis (Memorystore) · Cloud Run
 **Layering**: `Router → Controller → Service → Model/persistence`
 **Entry point**: `main.py`
@@ -62,11 +62,10 @@ Backend/
 │   └── email.py                provider selection
 ├── app/                        application code (below)
 ├── routes/                     API route registration
-├── alembic/versions/
+├── alembic/versions/           schema migrations — see migrations.md
 ├── scripts/                    one-off data import/migration scripts
 ├── credentials/                 service-account keys, local-dev only — never committed
-├── tests/                      mirrors domain grouping
-└── Docs/                       backend-local supplementary docs (this folder's siblings)
+└── tests/                      mirrors domain grouping
 ```
 
 ## `app/` — application code

@@ -1,7 +1,7 @@
 'use client';
 import { queryOptions, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { queryKeys, STALE_TIMES, GC_TIMES } from '@/lib/react-query';
-import { getQuoteRequests, submitQuoteRequest } from '@/services/quote-requests';
+import { getQuoteRequests, submitQuoteRequest } from '@/services/quote-requests/quote-requests.client';
 
 export const quoteRequestsOptions = (userId: string) =>
   queryOptions({

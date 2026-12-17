@@ -2,7 +2,7 @@ import { serverApiClient } from '@/lib/server-api';
 import { unwrap } from '@/lib/api-result';
 import { toQueryString } from '@/lib/query-string';
 import { ENDPOINTS } from '@/services/api/endpoints';
-import type { StockFacets, StockListResponse, StockSearchParams, Unit, UnitCategory, UnitInsights, UnitPriceUpdate, UnitSummary } from '@/types/stock';
+import type { AdminStockSearchParams, AdminUnit, StockFacets, StockListResponse, StockSearchParams, Unit, UnitCategory, UnitInsights, UnitPriceUpdate, UnitStatusUpdate, UnitSummary } from '@/types/stock';
 
 // Backend caps this batch at 50 ids (400s past that) — trim defensively so a caller
 // with an unexpectedly large list (e.g. favorites) degrades instead of erroring.
@@ -23,7 +23,19 @@ export async function getUnitInsightsServer(slug: string): Promise<UnitInsights 
   return unwrap(result);
 }
 
-// The only unit mutation the backend exposes — staff-only.
+// Staff-only below: these return units buyers must not see, so never call them from a cached or public page.
+export const searchAdminStockServer = async (params: AdminStockSearchParams, authToken: string) =>
+  unwrap(await serverApiClient.get<StockListResponse>(`${ENDPOINTS.STOCK.ADMIN_LIST}${toQueryString(params)}`, authToken));
+
+export async function getAdminUnitBySlugServer(slug: string, authToken: string): Promise<AdminUnit | null> {
+  const result = await serverApiClient.get<AdminUnit>(ENDPOINTS.STOCK.ADMIN_BY_SLUG(slug), authToken);
+  if (result.status === 404) return null;
+  return unwrap(result);
+}
+
+export const updateUnitStatusServer = async (id: number, data: UnitStatusUpdate, authToken: string) =>
+  unwrap(await serverApiClient.patch<AdminUnit>(ENDPOINTS.STOCK.ADMIN_UPDATE_STATUS(String(id)), data, authToken));
+
 export const updateUnitPriceServer = async (id: number, data: UnitPriceUpdate, authToken: string) =>
   unwrap(await serverApiClient.patch<Unit>(ENDPOINTS.STOCK.ADMIN_UPDATE_PRICE(String(id)), data, authToken));
 

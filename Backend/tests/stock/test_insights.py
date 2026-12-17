@@ -39,7 +39,7 @@ def db():
 def test_insights_shape_against_live_catalog(db):
     from app.Models import Unit
     unit = db.execute(
-        select(Unit).where(Unit.deleted_at.is_(None), Unit.status == "in_stock").order_by(Unit.id.desc())
+        select(Unit).where(Unit.deleted_at.is_(None), Unit.status.in_(("available", "reserved"))).order_by(Unit.id.desc())
     ).scalars().first()
     if unit is None:
         pytest.skip("no in-stock units")

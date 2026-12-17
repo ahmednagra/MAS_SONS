@@ -1,5 +1,8 @@
 # M.A.S & SONS 株式会社 — MASTER DESIGN BRIEF
 
+> **Planning document.** Written before the code existed. The [ADRs](../decisions/) and the running code take
+> precedence. See [docs/README.md](../README.md) for what has been built.
+
 ## Next-Generation Japanese Automotive & Heavy Equipment Digital Platform
 ### Product, UX, UI, Performance & Architecture Vision — 2026 → 2036
 

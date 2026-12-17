@@ -5,7 +5,7 @@ from typing import Optional
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.Models import Order, OrderFulfillmentDetail, QuoteRequest, SourcingRequest, User
 from app.Schemas.order import (
@@ -13,6 +13,17 @@ from app.Schemas.order import (
     OrderFulfillmentDetailResponse, OrderPaymentStatusUpdate, OrderResponse, OrderShippingStatusUpdate,
 )
 from app.Utils.Query import get_live, keyset_page
+
+
+def _to_response(row: Order) -> OrderResponse:
+    """Carries the unit's name: the buyer's own order must still show it after the unit leaves the public catalog."""
+    response = OrderResponse.model_validate(row)
+    response.unit_make, response.unit_model, response.unit_year = row.unit.make, row.unit.model, row.unit.year
+    return response
+
+
+def _with_unit():
+    return select(Order).options(selectinload(Order.unit))
 
 
 def _reject_if_converted(db: Session, column, source_id: int, what: str) -> None:
@@ -35,7 +46,7 @@ class OrderService:
         quote.status = "closed"
         db.commit()
         db.refresh(row)
-        return OrderResponse.model_validate(row)
+        return _to_response(row)
 
     @staticmethod
     def create_from_sourcing(data: OrderCreateFromSourcing, db: Session) -> OrderResponse:
@@ -53,7 +64,7 @@ class OrderService:
         sourcing.status = "closed"
         db.commit()
         db.refresh(row)
-        return OrderResponse.model_validate(row)
+        return _to_response(row)
 
     @staticmethod
     def _get_owned_or_staff(id: int, current_user: User, db: Session) -> Order:
@@ -64,19 +75,19 @@ class OrderService:
 
     @staticmethod
     def get_by_id(id: int, current_user: User, db: Session) -> OrderResponse:
-        return OrderResponse.model_validate(OrderService._get_owned_or_staff(id, current_user, db))
+        return _to_response(OrderService._get_owned_or_staff(id, current_user, db))
 
     @staticmethod
     def list_mine(user: User, cursor: Optional[int], limit: int, db: Session) -> list[OrderResponse]:
-        stmt = select(Order).where(Order.user_id == user.id, Order.deleted_at.is_(None))
+        stmt = _with_unit().where(Order.user_id == user.id, Order.deleted_at.is_(None))
         rows = db.execute(keyset_page(stmt, Order.id, cursor, limit)).scalars().all()
-        return [OrderResponse.model_validate(r) for r in rows]
+        return [_to_response(r) for r in rows]
 
     @staticmethod
     def list_all(cursor: Optional[int], limit: int, db: Session) -> list[OrderResponse]:
-        stmt = select(Order).where(Order.deleted_at.is_(None))
+        stmt = _with_unit().where(Order.deleted_at.is_(None))
         rows = db.execute(keyset_page(stmt, Order.id, cursor, limit)).scalars().all()
-        return [OrderResponse.model_validate(r) for r in rows]
+        return [_to_response(r) for r in rows]
 
     @staticmethod
     def update_shipping_status(id: int, data: OrderShippingStatusUpdate, db: Session) -> OrderResponse:
@@ -85,7 +96,7 @@ class OrderService:
         row.shipping_status_updated_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(row)
-        return OrderResponse.model_validate(row)
+        return _to_response(row)
 
     @staticmethod
     def update_payment_status(id: int, data: OrderPaymentStatusUpdate, db: Session) -> OrderResponse:
@@ -95,7 +106,7 @@ class OrderService:
             row.invoice_number = data.invoice_number
         db.commit()
         db.refresh(row)
-        return OrderResponse.model_validate(row)
+        return _to_response(row)
 
     @staticmethod
     def submit_fulfillment_details(

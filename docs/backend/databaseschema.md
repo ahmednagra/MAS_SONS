@@ -1,6 +1,6 @@
 # M.A.S & SONS Backend — Database Schema
 
-**Status**: design doc — no migrations exist yet. This is the source of truth for the first Alembic migration set. `MAS_SONS_Database_Schema_BigPicture.xlsx` is the visual, single-sheet quick-reference (schema block + realistic sample data per table, domain- and phase-grouped index) — this document carries the full SQL DDL, every index and table-level constraint inline per table, the complete Enum Summary (§11), and the narrative reasoning the workbook's format doesn't carry.
+**Status**: design reference. The schema that runs is defined by the migrations in `Backend/alembic/versions/` (see `migrations.md`); where they differ from this document, the migrations win. `MAS_SONS_Database_Schema_BigPicture.xlsx` is the visual, single-sheet quick-reference (schema block + realistic sample data per table, domain- and phase-grouped index) — this document carries the full SQL DDL, every index and table-level constraint inline per table, the complete Enum Summary (§11), and the narrative reasoning the workbook's format doesn't carry.
 
 **Engine**: PostgreSQL 16+ (Cloud SQL) · **ORM**: SQLAlchemy 2 (sync `Session`) · **Migrations**: Alembic
 
@@ -224,7 +224,7 @@ CREATE TABLE units (
     transmission                 TEXT,
     description                  TEXT NOT NULL,
     search_vector                TSVECTOR GENERATED ALWAYS AS (to_tsvector('english', make || ' ' || model || ' ' || description)) STORED,
-    status                       TEXT NOT NULL DEFAULT 'in_stock' CHECK (status IN ('in_stock','sold','sourcing')),
+    status                       TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('offered','valued','declined','purchased','draft','available','reserved','sold','unavailable','archived')), -- see unit-lifecycle.md
     created_at                   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at                   TIMESTAMPTZ NOT NULL DEFAULT now(),
     deleted_at                   TIMESTAMPTZ,
@@ -234,7 +234,7 @@ CREATE TABLE units (
 CREATE INDEX idx_units_status_category ON units (status, category) WHERE deleted_at IS NULL;
 CREATE INDEX idx_units_make_model ON units (make, model) WHERE deleted_at IS NULL;
 CREATE INDEX idx_units_grade ON units (auction_grade) WHERE deleted_at IS NULL;
-CREATE INDEX idx_units_price ON units (price_usd) WHERE deleted_at IS NULL AND status = 'in_stock';
+CREATE INDEX idx_units_price ON units (price_usd) WHERE deleted_at IS NULL AND status IN ('available','reserved');
 CREATE INDEX idx_units_search_vector ON units USING gin (search_vector);
 CREATE UNIQUE INDEX uq_units_slug ON units (slug) WHERE deleted_at IS NULL;
 ```
@@ -826,7 +826,7 @@ For reference — every `CHECK ... IN (...)` constraint above, in one place (als
 | `units.category` | 'vehicle','equipment' |
 | `units.steering_position` | 'LHD','RHD' |
 | `units.auction_grade` | '5','4.5','4','3.5','3','R','RA' |
-| `units.status` | 'in_stock','sold','sourcing' |
+| `units.status` | 'offered','valued','declined','purchased','draft','available','reserved','sold','unavailable','archived' |
 | `unit_images.photo_type` | 'exterior','interior','engine_bay','undercarriage','odometer','other' |
 | `features.category` | 'comfort','safety','exterior','mechanical','equipment_attachment' |
 | `features.applies_to` | 'vehicle','equipment','both' |

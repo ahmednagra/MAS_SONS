@@ -1,25 +1,27 @@
 # scripts/migrate_db.py
-# Schema step of scripts/deploy.sh — the same work main.lifespan does on boot, run on its own so a
-# deploy fails BEFORE the service restarts. Idempotent: extensions, partitioned-table bootstrap,
-# create_all (missing tables only), then the current + next monthly partition of every partitioned
-# table. Also run daily by mas-maintenance.timer so a long-running backend never reaches a month
-# that has no partition (inserts into notifications/email_logs/audit_logs would fail).
+# Schema step of scripts/deploy.sh: applies pending Alembic migrations, then creates the current + next
+# monthly partition of every partitioned table. Idempotent, and run before the service starts so a bad
+# migration never reaches a running backend. Also run daily by mas-maintenance.timer so a long-running
+# backend never reaches a month that has no partition (inserts into notifications/email_logs/audit_logs
+# would fail). See docs/backend/migrations.md.
 #
 #   cd Backend && ./.venv/bin/python -m scripts.migrate_db
 import sys
 
-from config.database import engine, ensure_postgres_extensions
-from app.Models import Base
+from config.database import engine
 from app.Utils.Logger import logger
-from app.Utils.partitioning import ensure_all_partitions, ensure_partitioned_tables
+from app.Utils.migrations import SchemaError, run_migrations
+from app.Utils.partitioning import ensure_all_partitions
 
 
 def main() -> int:
-    ensure_postgres_extensions()
-    ensure_partitioned_tables(engine)
-    Base.metadata.create_all(bind=engine, checkfirst=True)
+    try:
+        revision = run_migrations()
+    except SchemaError as e:
+        logger.error(f"[migrate] {e}")
+        return 1
     ensure_all_partitions(engine)
-    logger.info(f"[migrate] schema in sync — {len(Base.metadata.tables)} table(s), partitions current + next month")
+    logger.info(f"[migrate] schema at revision {revision}, partitions current + next month")
     return 0
 
 

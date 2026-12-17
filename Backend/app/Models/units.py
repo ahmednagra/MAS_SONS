@@ -41,7 +41,7 @@ class Unit(Base):
     description = Column(Text, nullable=False)
     # search_vector TSVECTOR GENERATED ALWAYS AS (...) STORED — a DB-generated column; mapped read-only so the ORM never tries to write it.
     search_vector = Column(TSVECTOR)
-    status = Column(Text, nullable=False, server_default="in_stock")
+    status = Column(Text, nullable=False, server_default="draft")  # new units stay hidden until published
     created_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
     updated_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
     deleted_at = Column(TIMESTAMP(timezone=True))
@@ -57,7 +57,11 @@ class Unit(Base):
         CheckConstraint(
             "auction_grade IN ('5','4.5','4','3.5','3','R','RA')", name="ck_units_auction_grade"
         ),
-        CheckConstraint("status IN ('in_stock','sold','sourcing')", name="ck_units_status"),
+        CheckConstraint(
+            "status IN ('offered','valued','declined','purchased','draft',"
+            "'available','reserved','sold','unavailable','archived')",
+            name="ck_units_status",
+        ),
         CheckConstraint("price_usd > 0", name="chk_units_price_positive"),
         CheckConstraint("mileage_km IS NULL OR mileage_km >= 0", name="chk_units_mileage_nonneg"),
         CheckConstraint(
@@ -68,7 +72,7 @@ class Unit(Base):
         Index("idx_units_grade", "auction_grade", postgresql_where=deleted_at.is_(None)),
         Index(
             "idx_units_price", "price_usd",
-            postgresql_where=(deleted_at.is_(None)) & (status == "in_stock"),
+            postgresql_where=text("deleted_at IS NULL AND status IN ('available','reserved')"),
         ),
         Index("idx_units_search_vector", "search_vector", postgresql_using="gin"),
         Index("uq_units_slug", "slug", unique=True, postgresql_where=deleted_at.is_(None)),

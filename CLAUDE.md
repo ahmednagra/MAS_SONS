@@ -1,13 +1,15 @@
 # M.A.S & SONS — Engineering Rules
 
 Monorepo: `Frontend/` (Next.js 16, Turbopack, Cache Components · React 19 · TypeScript strict ·
-Tailwind v4 · TanStack Query v5) and `Backend/` (FastAPI, not started yet). Shared docs live in
-`docs/` at this root, not inside either project.
+Tailwind v4 · TanStack Query v5) and `Backend/` (FastAPI · SQLAlchemy 2 sync · Alembic · PostgreSQL).
+All docs live in `docs/` at this root, not inside either project. `docs/README.md` is the index and
+says which document wins when two disagree. Decisions are in `docs/decisions/`.
 
 Full detail: `docs/API Flow Structure Guide for NextJS + FastAPI.md`, `docs/REACT_QUERY_GUIDE.md`,
 `docs/RENDERING_AND_SEO_GUIDE.md`, `docs/Car Marketplace Feature Audit  Module Details.md`.
 
 Run all `npm`/Next.js commands from `Frontend/`, not this root — there is no `package.json` here.
+Run all Python commands from `Backend/` — started anywhere else, it doesn't load `Backend/.env`.
 
 ## Business model
 
@@ -43,6 +45,11 @@ strings live only in `services/api/endpoints.ts`.
 
 `queryKeys.*` from `lib/react-query/query-keys.ts`. Narrow invalidation, never `.all`. `unwrap()`
 from `lib/api-result.ts` for every service call — don't hand-roll error checks.
+
+## Database
+
+Every schema change is an Alembic migration (`docs/backend/migrations.md`). Never `create_all`, never
+hand-written DDL on a server. Apply with `python -m scripts.migrate_db`.
 
 ## Quality gate
 

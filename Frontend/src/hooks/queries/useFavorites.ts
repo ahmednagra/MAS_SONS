@@ -2,7 +2,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys, STALE_TIMES, GC_TIMES } from '@/lib/react-query';
 import { useSessionKey } from './useSessionKey';
-import { getFavorites, addFavorite, removeFavorite } from '@/services/favorites';
+import { getFavorites, addFavorite, removeFavorite } from '@/services/favorites/favorites.client';
 import type { Favorite } from '@/types/favorites';
 
 const favoritesOptions = (sessionKey: string) =>

@@ -6,6 +6,7 @@ from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.Schemas.destination import DestinationResponse
+from app.Utils.Enums import UnitStatus
 
 
 class UnitImageResponse(BaseModel):
@@ -68,6 +69,28 @@ class UnitResponse(UnitSummaryResponse):
     features: List[FeatureResponse] = []
 
 
+class UnitStatusChangeResponse(BaseModel):
+    id: int
+    from_status: UnitStatus
+    to_status: UnitStatus
+    note: Optional[str] = None
+    changed_by_name: Optional[str] = None
+    created_at: datetime
+
+
+class AdminUnitResponse(UnitResponse):
+    """What staff see: any status, where the unit may go next, and how it got here (newest first)."""
+    next_statuses: List[UnitStatus] = []
+    status_history: List[UnitStatusChangeResponse] = []
+
+
+class UnitStatusUpdate(BaseModel):
+    status: UnitStatus
+    # The status the caller was looking at. A mismatch means someone else moved the unit first.
+    expected_status: UnitStatus
+    note: Optional[str] = Field(default=None, max_length=1000)
+
+
 class StockSearchParams(BaseModel):
     """Query params for GET /stock — every field is optional; an unset field applies no filter."""
 
@@ -106,7 +129,7 @@ class FacetCount(BaseModel):
 
 
 class StockFacetsResponse(BaseModel):
-    """Aggregate counts over in-stock, non-deleted units — what the storefront's browse-by-make / body-type tiles, the hero finder, and the category landing…"""
+    """Aggregate counts over the units buyers can see — what the storefront's browse-by-make / body-type tiles, the hero finder, and the category landing…"""
 
     total: int
     vehicles: int

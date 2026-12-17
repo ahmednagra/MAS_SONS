@@ -8,11 +8,13 @@ from sqlalchemy.orm import Session
 
 from app.Models import Favorite, User
 from app.Schemas.favorite import FavoriteCreate, FavoriteResponse
+from app.Services.StockService import StockService
 
 
 class FavoriteService:
     @staticmethod
     def add(user: User, data: FavoriteCreate, db: Session) -> FavoriteResponse:
+        StockService.require_public(data.unit_id, db)
         row = db.execute(
             select(Favorite).where(Favorite.user_id == user.id, Favorite.unit_id == data.unit_id)
         ).scalars().first()

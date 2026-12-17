@@ -80,35 +80,6 @@ def drop_expired_partitions(engine: Engine, table: str, retention_months: int) -
     return dropped
 
 
-def ensure_partitioned_tables(engine: Engine) -> None:
-    """One-time bootstrap: converts a plain (unpartitioned) table into a partitioned one by dropping and letting create_all() recreate it — safe only…"""
-    with engine.begin() as conn:
-        for table in PARTITIONED_TABLES:
-            exists = conn.execute(
-                text("SELECT 1 FROM information_schema.tables WHERE table_name = :t"), {"t": table}
-            ).first()
-            if not exists:
-                continue
-            is_partitioned = conn.execute(
-                text(
-                    "SELECT 1 FROM pg_partitioned_table pt "
-                    "JOIN pg_class c ON c.oid = pt.partrelid WHERE c.relname = :t"
-                ),
-                {"t": table},
-            ).first()
-            if is_partitioned:
-                continue
-            row_count = conn.execute(text(f'SELECT COUNT(*) FROM "{table}"')).scalar_one()
-            if row_count > 0:
-                raise RuntimeError(
-                    f"Refusing to convert '{table}' to a partitioned table: it holds {row_count} "
-                    "existing row(s). Partitioning a populated table requires a real data migration, "
-                    "not an automatic drop."
-                )
-            conn.execute(text(f'DROP TABLE "{table}" CASCADE'))
-            logger.info(f"Dropped empty unpartitioned table '{table}' — recreated partitioned below.")
-
-
 def ensure_all_partitions(engine: Engine) -> None:
     for table in PARTITIONED_TABLES:
         ensure_current_and_next_partition(engine, table)

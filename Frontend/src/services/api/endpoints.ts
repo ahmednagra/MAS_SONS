@@ -8,7 +8,10 @@ export const ENDPOINTS = {
     FACETS: '/stock/facets',
     // Bounded batch lookup (backend caps at 50 ids) — preserves caller-supplied order.
     BY_IDS: '/stock/by-ids',
-    // Staff-only — the only unit mutation the backend exposes.
+    // Staff-only: every status, not just what buyers see.
+    ADMIN_LIST: '/admin/stock',
+    ADMIN_BY_SLUG: (slug: string) => `/admin/stock/${slug}`,
+    ADMIN_UPDATE_STATUS: (id: string) => `/admin/stock/${id}/status`,
     ADMIN_UPDATE_PRICE: (id: string) => `/admin/stock/${id}/price`,
   },
   SOURCING_REQUESTS: {

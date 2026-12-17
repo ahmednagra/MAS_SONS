@@ -18,6 +18,10 @@ export interface Order {
   shipping_status: ShippingStatus;
   shipping_status_updated_at?: string | null;
   created_at: string;
+  /** On the order itself, because a sold unit is no longer in the public catalog. */
+  unit_make?: string | null;
+  unit_model?: string | null;
+  unit_year?: number | null;
 }
 
 export interface OrderFulfillmentDetailInput {

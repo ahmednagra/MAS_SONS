@@ -4,7 +4,7 @@ import type { Unit } from '@/types/stock';
 /** schema.org Vehicle/Product structured data — rich results for price, availability, mileage, VIN. */
 export function UnitJsonLd({ unit }: { unit: Unit }) {
   const url = `${env.NEXT_PUBLIC_SITE_URL}/stock/${unit.slug}`;
-  const availability = unit.status === 'in_stock' ? 'https://schema.org/InStock' : unit.status === 'sold' ? 'https://schema.org/SoldOut' : 'https://schema.org/PreOrder';
+  const availability = unit.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock';
   const data = {
     '@context': 'https://schema.org',
     '@type': unit.category === 'vehicle' ? 'Car' : 'Vehicle',

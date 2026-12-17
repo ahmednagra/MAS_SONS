@@ -274,7 +274,7 @@ if [[ "$DB_HOST" =~ ^(127\.0\.0\.1|localhost|::1)$ ]]; then
   # PostgreSQL 15+: a non-owner cannot CREATE in schema public — own the database and the schema.
   pg -d postgres -c "ALTER DATABASE \"$DB_NAME\" OWNER TO \"$DB_USER\"; REVOKE ALL ON DATABASE \"$DB_NAME\" FROM PUBLIC; GRANT ALL ON DATABASE \"$DB_NAME\" TO \"$DB_USER\";"
   pg -d "$DB_NAME" -c "ALTER SCHEMA public OWNER TO \"$DB_USER\"; CREATE EXTENSION IF NOT EXISTS citext;"
-  # Tables left behind by a restore run as postgres would block create_all/ALTER — hand them over.
+  # Tables left behind by a restore run as postgres would block migrations — hand them over.
   pg -d "$DB_NAME" -c "DO \$\$ DECLARE t text; BEGIN
     FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tableowner <> '$DB_USER' LOOP
       EXECUTE format('ALTER TABLE public.%I OWNER TO %I', t, '$DB_USER');

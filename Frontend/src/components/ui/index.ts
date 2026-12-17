@@ -8,7 +8,7 @@ export { Pagination } from './Pagination';
 export { AccordionItem } from './Accordion';
 export { FilterPanel } from './FilterPanel';
 export { Badge } from './Badge';
-export { StatusPill, STOCK_STATUS_LABEL } from './StatusPill';
+export { StatusPill } from './StatusPill';
 export { Card } from './Card';
 export { FavoriteButton } from './FavoriteButton';
 export { SaveSearchButton } from './SaveSearchButton';

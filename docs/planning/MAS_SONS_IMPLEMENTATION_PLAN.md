@@ -1,5 +1,8 @@
 # M.A.S & SONS — Implementation Plan
 
+> **Planning document.** Written before the code existed. The [ADRs](../decisions/) and the running code take
+> precedence. See [docs/README.md](../README.md) for what has been built.
+
 **Document:** `MAS_SONS_IMPLEMENTATION_PLAN.md`  
 **Project:** M.A.S & SONS 株式会社  
 **Planning Horizon:** 2026–2036  

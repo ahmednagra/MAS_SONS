@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.Models import QuoteRequest, User
 from app.Schemas.quote_request import QuoteRequestCreate, QuoteRequestQuote, QuoteRequestResponse
+from app.Services.StockService import StockService
 from app.Utils.Query import first_live, keyset_page
 
 
@@ -28,6 +29,7 @@ def _with_unit():
 class QuoteRequestService:
     @staticmethod
     def create(data: QuoteRequestCreate, user: Optional[User], db: Session) -> QuoteRequestResponse:
+        StockService.require_public(data.unit_id, db)
         row = QuoteRequest(**data.model_dump(), user_id=user.id if user else None)
         db.add(row)
         db.commit()
