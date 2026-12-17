@@ -1,8 +1,16 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { getCurrentUser } from '@/lib/get-current-user';
 
 export const metadata: Metadata = { title: 'Your account — M.A.S & SONS' };
+
+const SECTIONS = [
+  { href: '/stock', title: 'Browse stock', text: 'Everything we have in Japan right now.' },
+  { href: '/account/favorites', title: 'Favorites', text: 'Units you saved with the heart.' },
+  { href: '/account/saved-searches', title: 'Saved searches', text: 'Run a search again with one click.' },
+  { href: '/account/orders', title: 'Orders', text: 'Payment, shipping and documents for what you bought.' },
+];
 
 async function WelcomeHeading() {
   const user = await getCurrentUser();
@@ -15,7 +23,16 @@ export default function AccountPage() {
       <Suspense fallback={<h1 className="text-2xl font-semibold tracking-tight text-ink">Welcome back</h1>}>
         <WelcomeHeading />
       </Suspense>
-      <p className="mt-2 text-sm text-sub">Your favorites, saved searches, and orders will show up here.</p>
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        {SECTIONS.map((s) => (
+          <li key={s.href}>
+            <Link href={s.href} className="block h-full rounded-sm border border-line bg-surface p-5 transition hover:border-ink">
+              <span className="font-semibold text-ink">{s.title}</span>
+              <span className="mt-1 block text-sm text-sub">{s.text}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

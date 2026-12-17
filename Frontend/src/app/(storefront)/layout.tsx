@@ -55,10 +55,11 @@ export default async function StorefrontLayout({ children }: { children: React.R
   return (
     <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexCondensed.variable} ${ibmPlexMono.variable}`}>
       <body className="font-sans">
+        <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-ink focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-paper">Skip to content</a>
         <QueryProvider>
           <UtilityBar destinations={destinations} />
           <Header />
-          {children}
+          <div id="content" tabIndex={-1} className="outline-none">{children}</div>
           <Footer destinations={destinations} />
           <WhatsAppFab />
         </QueryProvider>

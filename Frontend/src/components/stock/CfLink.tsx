@@ -24,9 +24,9 @@ export function CfLink({ unit, destinations }: { unit: UnitSummary; destinations
     <Link
       href={`/request?${params.toString()}`}
       onClick={(e) => e.stopPropagation()}
-      className="text-xs font-medium text-sub underline-offset-4 transition-colors hover:text-accent hover:underline"
+      className="inline-flex min-h-6 items-center whitespace-nowrap text-xs font-semibold text-accent underline-offset-4 hover:underline"
     >
-      {destination ? `C&F to ${destination.primary_port}` : 'Get quote'}<span aria-hidden className="ml-1 opacity-0 transition-opacity group-hover:opacity-100">→</span>
+      {destination ? `C&F to ${destination.primary_port}` : 'Get quote'}<span aria-hidden className="ml-1 transition-transform group-hover:translate-x-0.5">→</span>
     </Link>
   );
 }

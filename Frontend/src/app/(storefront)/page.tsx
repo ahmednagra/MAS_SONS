@@ -41,7 +41,7 @@ async function getHomeData() {
   const categories: CategoryCard[] = facets.body_types.map((b, i) => ({
     value: b.value,
     count: b.count,
-    image: samples[i].items.find((u) => u.thumbnail_url)?.thumbnail_url ?? null,
+    images: samples[i].items.flatMap((u) => (u.thumbnail_url ? [u.thumbnail_url] : [])),
   }));
 
   // Clock reads happen inside the cache so the rendered page stays a pure function of

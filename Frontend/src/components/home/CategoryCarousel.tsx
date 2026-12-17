@@ -6,8 +6,8 @@ import { SafeImage } from '@/components/ui/SafeImage';
 export interface CategoryCard {
   value: string;
   count: number;
-  /** A real photo from one unit of this body type; null renders a quiet placeholder. */
-  image: string | null;
+  /** Real photos of this body type, best first. The next one is tried when one can't be loaded. */
+  images: string[];
 }
 
 /**
@@ -32,7 +32,7 @@ export function CategoryCarousel({ categories }: { categories: CategoryCard[] })
         <ArrowButton dir={-1} onClick={() => scrollBy(-1)} />
         <ul
           ref={track}
-          className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0"
+          className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:scroll-px-0 md:px-0"
         >
           {categories.map((c) => (
             <li key={c.value} className="w-[58vw] max-w-[260px] shrink-0 snap-start sm:w-[232px] lg:w-[260px]">
@@ -40,23 +40,12 @@ export function CategoryCarousel({ categories }: { categories: CategoryCard[] })
                 href={`/stock?body_type=${encodeURIComponent(c.value)}`}
                 className="group relative block aspect-[4/3] overflow-hidden rounded-md bg-[#ececee] dark:bg-[#23272f]"
               >
-                {c.image ? (
-                  <SafeImage
-                    src={c.image}
-                    alt=""
-                    fill
-                    sizes="(max-width: 640px) 60vw, 260px"
-                    className="object-cover opacity-90 transition-transform duration-500 group-hover:scale-[1.04]"
-                    fallback={<CategoryPlaceholder />}
-                  />
-                ) : (
-                  <CategoryPlaceholder />
-                )}
+                <CategoryPhoto images={c.images} />
                 <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#1b2027] shadow-sm">
                   {c.value}
                 </span>
                 <span className="absolute bottom-3 right-3 rounded-full bg-[#1b2027]/80 px-2 py-0.5 font-mono text-[11px] tabular-nums text-white">
-                  {c.count}
+                  {c.count}<span className="sr-only"> in stock</span>
                 </span>
               </Link>
             </li>
@@ -65,6 +54,17 @@ export function CategoryCarousel({ categories }: { categories: CategoryCard[] })
         <ArrowButton dir={1} onClick={() => scrollBy(1)} />
       </div>
     </section>
+  );
+}
+
+function CategoryPhoto({ images }: { images: string[] }) {
+  if (!images.length) return <CategoryPlaceholder />;
+  return (
+    <SafeImage
+      src={images[0]} alt="" fill sizes="(max-width: 640px) 60vw, 260px"
+      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+      fallback={<CategoryPhoto images={images.slice(1)} />}
+    />
   );
 }
 

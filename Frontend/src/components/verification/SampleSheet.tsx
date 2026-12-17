@@ -12,15 +12,15 @@ export function SampleSheet() {
       <svg viewBox="0 0 640 420" className="w-full" role="img" aria-label="Example auction inspection sheet with the grade, mileage, repair-history field and diagram marks highlighted">
         {/* sheet body */}
         <rect x="20" y="16" width="600" height="388" fill="var(--color-paper)" stroke={line} />
-        <text x="36" y="42" fontSize="13" fontWeight="700" fill={ink}>出品票 · AUCTION SHEET</text>
+        <text x="36" y="42" fontSize="13" fontWeight="700" fill={ink}>AUCTION SHEET</text>
         <text x="604" y="42" fontSize="10" textAnchor="end" fill={sub}>Lot 1234 · Yokohama</text>
 
         {/* top boxes: grade / mileage / repair history */}
         {[
-          { x: 36, w: 120, label: '評価点 GRADE', value: '4.5' },
-          { x: 168, w: 170, label: '走行距離 MILEAGE', value: '48,210 km' },
-          { x: 350, w: 120, label: '修復歴 REPAIR', value: '無 none' },
-          { x: 482, w: 122, label: '内装 INTERIOR', value: 'B' },
+          { x: 36, w: 120, label: 'GRADE', value: '4.5' },
+          { x: 168, w: 170, label: 'MILEAGE', value: '48,210 km' },
+          { x: 350, w: 120, label: 'REPAIR', value: 'None' },
+          { x: 482, w: 122, label: 'INTERIOR', value: 'B' },
         ].map((b) => (
           <g key={b.label}>
             <rect x={b.x} y="56" width={b.w} height="46" fill="var(--color-surface)" stroke={line} />
@@ -32,7 +32,7 @@ export function SampleSheet() {
         {/* car diagram */}
         <g transform="translate(36 120)">
           <rect x="0" y="0" width="300" height="260" fill="var(--color-surface)" stroke={line} />
-          <text x="10" y="16" fontSize="8.5" fill={sub}>外装 EXTERIOR DIAGRAM</text>
+          <text x="10" y="16" fontSize="8.5" fill={sub}>EXTERIOR DIAGRAM</text>
           <path d="M60 80 L100 40 H200 L240 80 V200 L200 236 H100 L60 200 Z" fill="none" stroke={ink} strokeWidth="1.5" />
           <line x1="60" y1="140" x2="240" y2="140" stroke={line} />
           <line x1="150" y1="40" x2="150" y2="236" stroke={line} />
@@ -45,12 +45,12 @@ export function SampleSheet() {
         {/* notes */}
         <g transform="translate(350 120)">
           <rect x="0" y="0" width="254" height="260" fill="var(--color-surface)" stroke={line} />
-          <text x="10" y="16" fontSize="8.5" fill={sub}>検査員記事 INSPECTOR NOTES</text>
-          {['ワンオーナー · one owner', '記録簿あり · service book present', 'タイヤ 7分 · tyres ~70%', 'エンジン良好 · engine good'].map((t, i) => (
+          <text x="10" y="16" fontSize="8.5" fill={sub}>INSPECTOR NOTES</text>
+          {['One owner', 'Service book present', 'Tyres ~70%', 'Engine good'].map((t, i) => (
             <text key={t} x="10" y={40 + i * 22} fontSize="10.5" fill={ink}>{t}</text>
           ))}
           <line x1="10" y1="140" x2="244" y2="140" stroke={line} />
-          <text x="10" y="160" fontSize="8.5" fill={sub}>装備 EQUIPMENT</text>
+          <text x="10" y="160" fontSize="8.5" fill={sub}>EQUIPMENT</text>
           <text x="10" y="180" fontSize="10.5" fill={ink}>AC · PS · PW · SR · NAVI · AW</text>
         </g>
 
@@ -71,10 +71,10 @@ export function SampleSheet() {
       <figcaption className="mt-3 grid gap-x-6 gap-y-1 text-xs text-sub sm:grid-cols-2">
         <span><b className="text-ink">1 Grade</b> · the inspector&rsquo;s overall score, 5 down to R.</span>
         <span><b className="text-ink">2 Mileage</b> · odometer reading at inspection.</span>
-        <span><b className="text-ink">3 Repair history</b> · 無 means none; 有 means a frame repair, which forces an R grade.</span>
+        <span><b className="text-ink">3 Repair history</b> · “None”, or a frame repair, which forces an R grade.</span>
         <span><b className="text-ink">4 Diagram marks</b> · code plus severity, for example A2 = a medium scratch on that panel.</span>
         <span className="sm:col-span-2"><b className="text-ink">5 Notes</b> · free text from the inspector. Ask us to translate it.</span>
-        <span className="sm:col-span-2 italic">Illustrative example, not a real unit. Units bought at auction have a sheet like this one.</span>
+        <span className="sm:col-span-2 italic">Illustrative example, translated. Real sheets are in Japanese; ask us to translate one. Units bought at auction have a sheet like this one.</span>
       </figcaption>
     </figure>
   );

@@ -41,7 +41,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: 'Your choices',
     body: [
-      `Email us at ${SITE.email ?? 'the address in the footer'} to see, correct, or delete the personal data we hold about you, or to stop notifications. We answer within ten business days.`,
+      `${SITE.email ? `Email us at ${SITE.email}` : 'Write to us through the quote form on this site'} to see, correct, or delete the personal data we hold about you, or to stop notifications. We answer within ten business days.`,
     ],
   },
 ];
@@ -49,7 +49,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
 export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-[760px] px-4 py-14">
-      <PageHeader eyebrow="Legal" title="Privacy policy" description={`How ${SITE.legalName} handles the personal data you give us. Registered dealer ${SITE.license}, ${SITE.address}.`} />
+      <PageHeader eyebrow="Legal" title="Privacy policy" description={`How ${SITE.name} handles the personal data you give us. Registered dealer ${SITE.license}, ${SITE.address}.`} />
       <div className="flex flex-col gap-8">
         {SECTIONS.map((s) => (
           <section key={s.title}>

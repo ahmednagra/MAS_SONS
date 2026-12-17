@@ -4,7 +4,7 @@ export function InspectionSheet({ unit }: { unit: Unit }) {
   const rows: Array<{ k: string; v: React.ReactNode; tone?: 'ok' | 'warn' }> = [
     { k: 'Overall grade', v: unit.auction_grade },
     { k: 'Chassis / VIN', v: <span className="font-mono text-[13px]">{unit.chassis_number}</span> },
-    { k: '修復歴 / Repair history', v: unit.repair_history ? 'Has been repaired — ask for details' : 'None recorded', tone: unit.repair_history ? 'warn' : 'ok' },
+    { k: 'Repair history', v: unit.repair_history ? 'Has been repaired — ask for details' : 'None recorded', tone: unit.repair_history ? 'warn' : 'ok' },
     { k: 'Owners', v: unit.one_owner == null ? 'Confirm on request' : unit.one_owner ? 'One owner' : 'Multiple owners' },
     { k: 'Loading port', v: `${unit.port}, Japan` },
     { k: 'Listed', v: new Date(unit.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },

@@ -23,7 +23,8 @@ Each enquiry on the Japanese page saves three things together: the seller's own 
   the table, so they work without Redis.
 - **A web enquiry is never joined to an existing seller**, because anyone can type someone else's name and number.
 - **Staff alerts name the unit, not the seller**, because they go to all staff.
-- **Contact buttons** appear when `NEXT_PUBLIC_CONTACT_PHONE` and `NEXT_PUBLIC_LINE_ID` are set.
+- **Contact buttons** read `NEXT_PUBLIC_CONTACT_PHONE` and `NEXT_PUBLIC_LINE_ID`. Until they are set, the page shows 準備中
+  ("coming soon") and points to the form. Never show masked or made-up digits: people try to call them.
 
 ## Who can do what
 

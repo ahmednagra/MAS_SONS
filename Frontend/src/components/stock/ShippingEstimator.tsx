@@ -92,7 +92,7 @@ function Route({ from, to, transit }: { from: string; to: string; transit: numbe
       <circle cx="390" cy="48" r="6" fill="var(--color-ink)" />
       <text x="30" y="66" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--color-ink)">{from}</text>
       <text x="390" y="66" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--color-ink)">{to}</text>
-      {transit != null && <text x="210" y="24" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--color-sub)">≈ {transit} days</text>}
+      {transit != null && <text x="210" y="42" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--color-sub)">≈ {transit} days</text>}
     </svg>
   );
 }

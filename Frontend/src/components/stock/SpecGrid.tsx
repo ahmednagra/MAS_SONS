@@ -30,9 +30,9 @@ export function SpecGrid({ unit }: { unit: Unit }) {
   return (
     <section aria-labelledby="specs-heading" data-reveal>
       <h2 id="specs-heading" className="mb-4 text-xs font-semibold uppercase tracking-wider text-sub">Specification</h2>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-sm border border-line bg-surface sm:grid-cols-3 lg:grid-cols-5">
         {specs.map((s) => (
-          <div key={s.k} className="bg-surface px-4 py-3.5">
+          <div key={s.k} className="-mb-px -mr-px border-b border-r border-line px-4 py-3.5">
             <dt className="text-[10px] font-semibold uppercase tracking-wider text-sub">{s.k}</dt>
             <dd className={`mt-1 text-sm font-medium tabular-nums ${s.v ? 'text-ink' : 'text-sub'}`}>{s.v || 'Confirm on request'}</dd>
           </div>

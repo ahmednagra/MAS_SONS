@@ -19,7 +19,7 @@ export function BrandStrip({ makes }: { makes: FacetCount[] }) {
               <Link
                 href={`/stock?make=${encodeURIComponent(m.value)}`}
                 tabIndex={i >= makes.length ? -1 : undefined}
-                className="whitespace-nowrap font-mono text-[13px] font-medium uppercase tracking-[0.28em] text-sub/55 transition-colors hover:text-ink"
+                className="whitespace-nowrap font-mono text-[13px] font-medium uppercase tracking-[0.28em] text-sub transition-colors hover:text-ink"
               >
                 {m.value}
               </Link>

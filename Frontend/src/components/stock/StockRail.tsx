@@ -39,7 +39,7 @@ export function StockRail({
         description={description}
         aside={<Link href={href} className="whitespace-nowrap underline-offset-4 hover:underline">View all →</Link>}
       />
-      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
         {units.map((unit, index) => (
           <li key={unit.id} className="w-[76vw] max-w-[320px] shrink-0 snap-start sm:w-auto sm:max-w-none">
             <UnitCard unit={unit} priority={index < priorityCount} destinations={destinations} nowMs={nowMs} />

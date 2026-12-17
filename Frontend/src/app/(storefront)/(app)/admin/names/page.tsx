@@ -60,6 +60,8 @@ async function Names({ searchParams }: { searchParams: Search }) {
   );
 }
 
+export const metadata = { title: 'Names — staff' };
+
 export default function NamesPage({ searchParams }: { searchParams: Search }) {
   return (
     <div className="flex flex-col gap-6">

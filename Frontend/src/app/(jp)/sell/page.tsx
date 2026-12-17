@@ -19,6 +19,17 @@ const STEPS = [
   ['ご契約・お引取り', 'ご本人確認のうえ、ご契約とお引取りの手続きをいたします。'],
 ];
 
+const CONTACT = 'inline-flex min-h-12 items-center rounded-sm border border-ink px-5 text-[15px] font-bold text-ink hover:bg-surface';
+
+/** Plain text, not a disabled button, and no made-up digits: nobody should try to call it. */
+function ComingSoon({ label }: { label: string }) {
+  return (
+    <p className="inline-flex min-h-12 items-center rounded-sm border border-dashed border-line px-5 text-[15px] text-sub">
+      <span className="font-bold">{label}</span><span className="ml-2">準備中</span>
+    </p>
+  );
+}
+
 /** Makes and models in Japanese, to pick from while typing. The form works without them. */
 async function getSuggestions(): Promise<Suggestions> {
   const terms = await getTermsServer().catch(() => []);
@@ -45,21 +56,20 @@ export default async function SellPage() {
           <a href="#form" className="mt-5 flex min-h-12 items-center justify-center rounded-sm bg-accent px-5 text-base font-bold text-accent-ink hover:opacity-90 lg:hidden">
             無料査定を申し込む
           </a>
-          {(SITE.phone || line) && (
-            <div className="mt-3 flex flex-wrap gap-3 lg:mt-5">
-              {SITE.phone && (
-                <a href={telHref(SITE.phone)} className="inline-flex min-h-12 items-center rounded-sm border border-ink px-5 text-[15px] font-bold text-ink hover:bg-surface">
-                  電話で相談する <span className="ml-2 tabular-nums">{SITE.phone}</span>
-                </a>
-              )}
-              {line && (
-                // Opens the LINE app on phones. On a computer the link does nothing, so the ID is shown as text too.
-                <a href={line} className="inline-flex min-h-12 items-center rounded-sm border border-ink px-5 text-[15px] font-bold text-ink hover:bg-surface">
-                  LINEで相談する <span className="ml-2 select-all font-normal text-sub">ID: {SITE.lineId}</span>
-                </a>
-              )}
-            </div>
-          )}
+          <div className="mt-3 flex flex-wrap gap-3 lg:mt-5">
+            {SITE.phone ? (
+              <a href={telHref(SITE.phone)} className={CONTACT}>
+                電話で相談する <span className="ml-2 tabular-nums">{SITE.phone}</span>
+              </a>
+            ) : <ComingSoon label="電話" />}
+            {line ? (
+              // Opens the LINE app on phones. On a computer the link does nothing, so the ID is shown as text too.
+              <a href={line} className={CONTACT}>
+                LINEで相談する <span className="ml-2 select-all font-normal text-sub">ID: {SITE.lineId}</span>
+              </a>
+            ) : <ComingSoon label="LINE" />}
+          </div>
+          {(!SITE.phone || !line) && <p className="mt-3 text-sm leading-[1.8] text-sub">準備中の間は、フォームからご連絡ください。24時間受け付けています。</p>}
         </div>
 
         <section aria-labelledby="buy-heading">

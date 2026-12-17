@@ -33,7 +33,7 @@ export function SaveSearchButton({ filters, className = '' }: { filters: Record<
         e.preventDefault();
         create.mutate(
           { name: name.trim() || null, filters },
-          { onError: (error) => { if (error instanceof ApiError && error.status === 401) router.push('/login'); } },
+          { onError: (error) => { if (error instanceof ApiError && error.status === 401) router.push(`/login?next=${encodeURIComponent(location.pathname + location.search)}`); } },
         );
       }}
     >

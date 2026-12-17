@@ -17,7 +17,8 @@ the key. That keeps existing web addresses, filters and API responses as they we
 - **Whatever is typed is translated on the way in** by `ReferenceService.translate()`: the `/sell` form, staff forms and the
   sample data. An unknown name is kept as typed, so an enquiry is never refused.
 - **A unit can't be published with an unlisted** make, body type, fuel, drivetrain or port. Models only need English letters,
-  because there are too many to list; common ones are listed so ハイエース becomes Hiace.
+  because there are too many to list; common ones are listed so ハイエース becomes Hiace. Engine, transmission, colour and
+  description can't contain Japanese either: the English site shows none.
 - **Adding a name updates every unit that was waiting for it.**
 - **One name can't mean two things** within a kind. The primary key `(kind, key)` enforces it.
 - `key` is `name_key()`: full-width, half-width, capitals, spaces, dots and hyphens don't matter. Changing that function needs

@@ -79,7 +79,7 @@ export function QuoteForm({ unitId, unitTitle, destinations }: { unitId: number;
         <legend className="text-xs font-semibold uppercase tracking-wider text-sub">Quote basis</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           {INCOTERMS.map((i) => (
-            <label key={i.v} className={`cursor-pointer rounded-sm border p-3 text-sm transition-colors ${incoterm === i.v ? 'border-accent bg-accent/10' : 'border-line hover:border-sub'}`}>
+            <label key={i.v} className={`cursor-pointer rounded-sm border p-3 text-sm transition-colors has-focus-visible:outline has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${incoterm === i.v ? 'border-accent bg-accent/10' : 'border-line hover:border-sub'}`}>
               <input type="radio" name="incoterm" value={i.v} checked={incoterm === i.v} onChange={() => setIncoterm(i.v)} className="sr-only" />
               <span className="font-semibold text-ink">{i.t}</span>
               <span className="mt-1 block text-xs text-sub">{i.d}</span>
@@ -88,6 +88,7 @@ export function QuoteForm({ unitId, unitTitle, destinations }: { unitId: number;
         </div>
       </fieldset>
 
+      <div className="mt-5">
       <FormField label="Message (optional)">
         <textarea
           name="notes" rows={3} maxLength={2000}
@@ -95,8 +96,9 @@ export function QuoteForm({ unitId, unitTitle, destinations }: { unitId: number;
           className="rounded-sm border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-sub focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
         />
       </FormField>
+      </div>
 
-      {mutation.isError && <p role="alert" className="mt-3 text-sm text-accent">{mutation.error.message || 'Something went wrong — please try again or WhatsApp us.'}</p>}
+      {mutation.isError && <p role="alert" className="mt-3 text-sm text-accent">{mutation.error.message || 'Something went wrong — please try again.'}</p>}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-sub">No obligation. Your details are used only to prepare this quotation.</p>

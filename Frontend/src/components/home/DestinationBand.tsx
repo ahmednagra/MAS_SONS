@@ -16,13 +16,13 @@ export function DestinationBand({ destinations }: { destinations: Destination[] 
         aside={<Link href="/shipping" className="underline-offset-4 hover:underline">Shipping guide →</Link>}
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left font-mono text-[11px] uppercase tracking-[0.14em] text-sub">
-              <th scope="col" className="py-2.5 pr-4 font-semibold">Destination port</th>
+              <th scope="col" className="py-2.5 pr-4 font-semibold">Port</th>
               <th scope="col" className="py-2.5 pr-4 font-semibold">Country</th>
-              <th scope="col" className="py-2.5 pr-4 font-semibold">From</th>
-              <th scope="col" className="py-2.5 pr-4 font-semibold">Method</th>
+              <th scope="col" className="hidden py-2.5 pr-4 font-semibold sm:table-cell">From</th>
+              <th scope="col" className="hidden py-2.5 pr-4 font-semibold sm:table-cell">Method</th>
               <th scope="col" className="py-2.5 text-right font-semibold">Transit</th>
             </tr>
           </thead>
@@ -33,9 +33,9 @@ export function DestinationBand({ destinations }: { destinations: Destination[] 
                   <Link href={`/destinations/${d.country_code}`} className="underline-offset-4 hover:underline">{d.primary_port}</Link>
                 </td>
                 <td className="py-3.5 pr-4 text-sub">{d.country_name}</td>
-                <td className="py-3.5 pr-4 font-mono text-[13px] text-sub">{d.origin_port}</td>
-                <td className="py-3.5 pr-4 text-sub">{MODE_LABEL[d.shipping_mode ?? ''] ?? 'On request'}</td>
-                <td className="py-3.5 text-right font-mono text-[13px] tabular-nums text-ink">
+                <td className="hidden py-3.5 pr-4 font-mono text-[13px] text-sub sm:table-cell">{d.origin_port}</td>
+                <td className="hidden py-3.5 pr-4 text-sub sm:table-cell">{MODE_LABEL[d.shipping_mode ?? ''] ?? 'On request'}</td>
+                <td className="whitespace-nowrap py-3.5 text-right font-mono text-[13px] tabular-nums text-ink">
                   {d.estimated_transit_days != null ? `~${d.estimated_transit_days} days` : 'On request'}
                 </td>
               </tr>

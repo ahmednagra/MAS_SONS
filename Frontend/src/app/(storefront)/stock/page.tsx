@@ -61,13 +61,22 @@ export default function StockPage({ searchParams }: { searchParams: Promise<RawP
             <StockFinderPanel searchParams={searchParams} />
           </Suspense>
         </aside>
-        <section aria-label="Results">
-          <Suspense fallback={<p className="text-sub">Loading stock…</p>}>
+        <section aria-labelledby="results-heading" className="min-w-0">
+          <h2 id="results-heading" className="sr-only">Results</h2>
+          <Suspense fallback={<ResultsSkeleton />}>
             <StockResults searchParams={searchParams} />
           </Suspense>
         </section>
       </div>
     </main>
+  );
+}
+
+function ResultsSkeleton() {
+  return (
+    <div role="status" aria-label="Loading stock" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+      {Array.from({ length: 8 }, (_, i) => <div key={i} className="h-72 animate-pulse rounded-sm border border-line bg-surface" />)}
+    </div>
   );
 }
 

@@ -17,6 +17,8 @@ COLUMNS = {
     "drivetrain": Unit.drivetrain, "port": Unit.port,
 }
 LISTED = {"make": "make", "body_type": "body type", "fuel_type": "fuel", "drivetrain": "drivetrain", "port": "port"}
+# Typed freely and shown to buyers, whose site has no Japanese on it.
+FREE_TEXT = {"model": "model", "engine": "engine", "transmission": "transmission", "color": "colour", "description": "description"}
 
 
 def _conflict(detail: str) -> HTTPException:
@@ -82,7 +84,7 @@ class ReferenceService:
             select(ReferenceTerm.kind, ReferenceTerm.label_en).where(tuple_(ReferenceTerm.kind, ReferenceTerm.label_en).in_(used))
         ).tuples()) if used else set()
         problems = [f"{label} from the list of names" for kind, label in LISTED.items() if (kind, getattr(unit, kind)) in used - listed]
-        return problems + (["model in English letters"] if has_japanese(unit.model) else [])
+        return problems + [f"{label} in English" for field, label in FREE_TEXT.items() if has_japanese(getattr(unit, field))]
 
     @staticmethod
     def matches(keyword: str):

@@ -16,10 +16,10 @@ export function UnitFaq({ unit }: { unit: Unit }) {
             : 'Yes. Use the quote form to ask for more photos or a video. This unit didn’t come with an auction sheet.'}
         </AccordionItem>
         <AccordionItem question="How do I pay, and is my deposit protected?">
-          Payment is by bank transfer to our Japanese corporate account after you receive a pro-forma invoice. We are a licensed Japanese used-goods dealer (古物商許可 第401210001551) and export under our own company name — no intermediaries.
+          Payment is by bank transfer to our Japanese corporate account after you receive a pro-forma invoice. We are a licensed Japanese used-goods dealer (licence No. 401210001551) and export under our own company name — no intermediaries.
         </AccordionItem>
         <AccordionItem question={`Does the ${unit.make} come with export documents?`}>
-          Every unit ships with the export certificate (輸出抹消仮登録証明書), bill of lading, commercial invoice, and, where your country requires it, a pre-shipment inspection certificate.
+          Every unit ships with the export certificate, bill of lading, commercial invoice, and, where your country requires it, a pre-shipment inspection certificate.
         </AccordionItem>
         <AccordionItem question="How do I know the reading is right?">
           {unit.auction_sheet_url ? 'The auction inspector recorded it on the sheet linked on this page.' : 'The figure is the reading we recorded for this unit.'} Ask us for a photo of the {unit.category === 'vehicle' ? 'odometer' : 'hour meter'} before you pay.

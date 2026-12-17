@@ -38,9 +38,11 @@ async function getCachedInsights(slug: string) {
 // with a skeleton and the unit body fills in from the cached fetches.
 export default function UnitPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <Suspense fallback={<UnitSkeleton />}>
-      <UnitBody params={params} />
-    </Suspense>
+    <main>
+      <Suspense fallback={<UnitSkeleton />}>
+        <UnitBody params={params} />
+      </Suspense>
+    </main>
   );
 }
 
@@ -99,7 +101,7 @@ async function UnitBody({ params }: { params: Promise<{ slug: string }> }) {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Landed-cost quotation</p>
           <h2 id="quote-heading" className="mt-2 text-2xl font-semibold tracking-tight text-ink">Get the delivered price for this {unit.make}</h2>
           <p className="mt-3 text-sm leading-relaxed text-sub">
-            Vehicle {formatUsd(unit.price_usd)} FOB {unit.port}. Tell us the port and terms and we return an itemised quotation — freight, insurance, inspection, documents — within one business day.
+            {unit.category === 'vehicle' ? 'Vehicle' : 'Machine'} {formatUsd(unit.price_usd)} FOB {unit.port}. Tell us the port and terms and we return an itemised quotation — freight, insurance, inspection, documents — within one business day.
           </p>
           <ul className="mt-5 flex flex-col gap-2 text-sm text-ink">
             {['Reply within 1 business day (JST)', 'Extra photos on request', 'No payment until you approve the pro-forma'].map((t) => (

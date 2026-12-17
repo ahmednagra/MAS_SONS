@@ -6,7 +6,10 @@ import { login, requestMagicLink, type LoginFormState, type MagicLinkFormState }
 
 export function LoginForm() {
   const [mode, setMode] = useState<'password' | 'magic-link'>('password');
-  const [state, action, pending] = useActionState<LoginFormState, FormData>(login, { status: 'idle' });
+  const [state, action, pending] = useActionState<LoginFormState, FormData>((previous, data) => {
+    data.set('next', new URLSearchParams(window.location.search).get('next') ?? '');
+    return login(previous, data);
+  }, { status: 'idle' });
   const [linkState, linkAction, linkPending] = useActionState<MagicLinkFormState, FormData>(requestMagicLink, { status: 'idle' });
 
   if (mode === 'magic-link') {
@@ -27,7 +30,7 @@ export function LoginForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <FormField label="Email">
-        <Input name="email" type="email" required autoComplete="email" className="w-full" />
+        <Input key={state.email} defaultValue={state.email} name="email" type="email" required autoComplete="email" className="w-full" />
       </FormField>
       <FormField label="Password" error={state.status === 'error' ? state.message : undefined}>
         <Input name="password" type="password" required autoComplete="current-password" className="w-full" />

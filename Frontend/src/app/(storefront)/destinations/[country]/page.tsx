@@ -30,6 +30,7 @@ async function DestinationBody({ params }: { params: Promise<{ country: string }
   return (
     <>
       <ShippingGuide info={info} />
+      <h2 className="mb-6 mt-12 text-2xl font-semibold tracking-tight text-ink">In stock now</h2>
       <ResultsGrid units={featured} />
     </>
   );
@@ -38,10 +39,21 @@ async function DestinationBody({ params }: { params: Promise<{ country: string }
 // Route params are runtime data under Cache Components, so they are awaited behind Suspense (as in stock/[slug]).
 export default function DestinationPage({ params }: { params: Promise<{ country: string }> }) {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-10">
+    <main className="mx-auto max-w-[1200px] px-4 py-10">
       <Suspense fallback={<div role="status" aria-label="Loading destination" className="h-96 animate-pulse rounded-sm bg-surface" />}>
         <DestinationBody params={params} />
       </Suspense>
-    </div>
+    </main>
   );
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ country: string }> }) {
+  const { country } = await params;
+  const info = await getCachedDestination(country.toUpperCase());
+  if (!info) return {};
+  const days = info.estimated_transit_days != null ? ` About ${info.estimated_transit_days} days at sea.` : '';
+  return {
+    title: `Ship a car or machine from Japan to ${info.primary_port}, ${info.country_name} — M.A.S & SONS`,
+    description: `Used vehicles and heavy equipment shipped from ${info.origin_port} to ${info.primary_port}.${days} FOB, C&F or CIF quotes within one business day.`,
+  };
 }

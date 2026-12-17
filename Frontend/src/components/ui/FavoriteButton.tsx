@@ -19,10 +19,10 @@ export function FavoriteButton({ unitId, className = '' }: { unitId: number; cla
         e.stopPropagation();
         toggle.mutate(
           { unitId, isFavorited },
-          { onError: (error) => { if (error instanceof ApiError && error.status === 401) router.push('/login'); } },
+          { onError: (error) => { if (error instanceof ApiError && error.status === 401) router.push(`/login?next=${encodeURIComponent(location.pathname + location.search)}`); } },
         );
       }}
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#1b2027] shadow-sm transition hover:bg-white disabled:opacity-60 ${className}`}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#1b2027] shadow-sm transition hover:bg-white disabled:opacity-60 ${className}`}
     >
       <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill={isFavorited ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8">
         <path

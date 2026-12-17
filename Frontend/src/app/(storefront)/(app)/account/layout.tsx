@@ -23,15 +23,15 @@ async function AccountSidebar() {
   return (
     <>
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-ink">{user.full_name}</p>
-          <p className="text-xs text-sub">{user.email}</p>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-ink">{user.full_name}</p>
+          <p className="truncate text-xs text-sub" title={user.email}>{user.email}</p>
         </div>
         <NotificationBell />
       </div>
-      <nav className="flex flex-col gap-1">
+      <nav aria-label="Account" className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-col sm:px-0">
         {NAV.map((item) => (
-          <Link key={item.href} href={item.href} className="rounded-sm px-2 py-1.5 text-sm font-medium text-ink hover:bg-surface">
+          <Link key={item.href} href={item.href} className="whitespace-nowrap rounded-sm px-2 py-2 text-sm font-medium text-ink hover:bg-surface">
             {item.label}
           </Link>
         ))}
@@ -62,7 +62,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
           <AccountSidebar />
         </Suspense>
       </aside>
-      <div className="flex-1">{children}</div>
+      <main className="min-w-0 flex-1">{children}</main>
     </div>
   );
 }

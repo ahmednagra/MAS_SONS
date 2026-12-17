@@ -45,7 +45,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: 'Governing law',
     body: [
-      `These terms are governed by the laws of Japan. ${SITE.legalName} is a licensed secondhand dealer, ${SITE.license}, registered at ${SITE.address}.`,
+      `These terms are governed by the laws of Japan. ${SITE.name} is a licensed secondhand dealer, ${SITE.license}, registered at ${SITE.address}.`,
     ],
   },
 ];

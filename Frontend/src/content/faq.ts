@@ -14,7 +14,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
   {
     title: 'Company',
     items: [
-      { q: 'Who is M.A.S & SONS?', a: 'A family-run exporter of used vehicles and heavy equipment based in Shimotsuma, Ibaraki, Japan. We are a licensed secondhand dealer (古物商許可 第401210001551).' },
+      { q: 'Who is M.A.S & SONS?', a: 'A family-run exporter of used vehicles and heavy equipment based in Shimotsuma, Ibaraki, Japan. We are a licensed secondhand dealer (licence No. 401210001551).' },
       { q: 'Do you sell only vehicles, or equipment too?', a: 'Both, as two co-equal catalogs — cars, vans and kei-cars, and excavators, wheel loaders, tractors and forklifts. Both use the same grade scale.' },
       { q: 'Is there a dealer network, or is it just you?', a: 'Just us. There is one stock pool, not multiple dealers — every listing is our own unit, so there is no dealer rating system to check.' },
     ],
@@ -33,7 +33,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
     items: [
       { q: 'How do I pay?', a: 'By bank wire to our Japanese account, confirmed before anything ships. See the Verification page for the full payment-safety checklist.' },
       { q: 'How do I know the condition is accurate?', a: 'Units we bought at auction have the inspector’s own sheet, linked on the listing. Units we bought directly from their owner have no sheet, and the listing says so; there the grade is our own. Ask for more photos or a video of any unit before you pay.' },
-      { q: 'What if there was accident or repair history?', a: 'Every listing states whether the unit has been repaired (修復歴). Ask us for the details.' },
+      { q: 'What if there was accident or repair history?', a: 'Every listing states whether the unit has been repaired. Ask us for the details.' },
     ],
   },
   {

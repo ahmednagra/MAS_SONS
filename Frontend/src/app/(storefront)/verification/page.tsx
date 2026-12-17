@@ -39,7 +39,7 @@ const SEVERITY = [
 
 const TRUST = [
   'The original auction sheet on the listing when we bought the unit at auction. Listings without one say so.',
-  'Repair/accident history (修復歴) disclosed, not implied.',
+  'Repair/accident history disclosed, not implied.',
   'A photo of the odometer or hour meter, on request.',
   'Licensed secondhand dealer — verify our registration any time.',
   'Chassis number cross-checked against the original Japanese registration, on request.',
@@ -47,7 +47,7 @@ const TRUST = [
 
 const PAYMENT_CHECKLIST = [
   'We will never ask you to send payment to a personal account, or to anyone other than our registered company account.',
-  'Wire instructions are confirmed in writing before you send anything — call or WhatsApp us to verify if a number or account ever looks different from a previous conversation.',
+  'Wire instructions are confirmed in writing before you send anything — check with us another way if a number or account ever looks different from before.',
   'We do not request payment via gift cards, cryptocurrency, or any untraceable method.',
   'A quote is not an invoice. Payment is only requested against a formal invoice tied to a specific unit.',
 ];
@@ -159,10 +159,10 @@ export default async function VerificationPage() {
         <div className="rounded-sm border border-line bg-surface p-5">
           <h2 id="licence-heading" className="mb-3 text-lg font-semibold text-ink">Secondhand dealer licence</h2>
           <dl className="grid gap-2 text-sm">
-            <Row k="Licence number" v={<span className="font-mono">{SITE.license.replace(/^古物商許可\s*/, '')}</span>} />
-            <Row k="Licence type" v="古物商許可 · secondhand goods dealer" />
-            <Row k="Issued by" v="茨城県公安委員会 · Ibaraki Prefectural Public Safety Commission" />
-            <Row k="Licensee" v={SITE.legalName} />
+            <Row k="Licence number" v={<span className="font-mono">{SITE.licenseNumber}</span>} />
+            <Row k="Licence type" v="Secondhand goods dealer" />
+            <Row k="Issued by" v="Ibaraki Prefectural Public Safety Commission" />
+            <Row k="Licensee" v={SITE.name} />
             <Row k="Registered office" v={SITE.address} last />
           </dl>
           <p className="mt-4 text-sm leading-relaxed text-sub">

@@ -16,7 +16,7 @@ async function RedirectIfSignedIn() {
 
 export default function RegisterPage() {
   return (
-    <div className="mx-auto max-w-sm px-4 py-16">
+    <main className="mx-auto max-w-sm px-4 py-16">
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
@@ -25,6 +25,6 @@ export default function RegisterPage() {
       <div className="mt-8">
         <RegisterForm />
       </div>
-    </div>
+    </main>
   );
 }

@@ -1,11 +1,11 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { Brand } from '@/components/layout/Brand';
-import { Button } from '@/components/ui';
+import { DesktopNav, MobileMenu, type NavItem } from '@/components/layout/PrimaryNav';
 import { SITE, telHref } from '@/config/site';
 import { getCurrentUser } from '@/lib/get-current-user';
 
-const NAV = [
+const NAV: NavItem[] = [
   { label: 'Vehicles', href: '/vehicles' },
   { label: 'Equipment', href: '/equipment' },
   { label: 'Shipping', href: '/shipping' },
@@ -13,15 +13,19 @@ const NAV = [
   { label: 'How It Works', href: '/how-it-works' },
   { label: 'FAQ', href: '/faq' },
 ];
+const MENU: NavItem[] = [{ label: 'All stock', href: '/stock' }, ...NAV, { label: 'Your account', href: '/account' }];
 
 // Isolated behind Suspense: reading the session cookie makes this one slot dynamic
 // without pulling the rest of the (statically prerendered) header/page along with it.
 async function AccountLink() {
   const user = await getCurrentUser();
   return user ? (
-    <Link href="/account" className="whitespace-nowrap text-sm font-medium text-ink underline-offset-4 hover:underline">
-      {user.full_name.split(' ')[0]}
-    </Link>
+    <>
+      {user.user_type === 'staff' && <Link href="/admin/stock" className="whitespace-nowrap text-sm font-semibold text-ink underline-offset-4 hover:underline">Staff</Link>}
+      <Link href="/account" className="hidden whitespace-nowrap text-sm font-medium text-ink underline-offset-4 hover:underline sm:inline">
+        {user.full_name.split(' ')[0]}
+      </Link>
+    </>
   ) : (
     <Link href="/login" className="hidden whitespace-nowrap text-sm font-medium text-sub sm:inline">Sign in</Link>
   );
@@ -29,28 +33,30 @@ async function AccountLink() {
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
-      <div className="mx-auto flex min-h-[68px] max-w-[1200px] flex-wrap items-center gap-x-5 gap-y-2 px-4">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/90">
+      <div className="mx-auto flex min-h-16 max-w-[1200px] items-center gap-x-5 px-4 lg:min-h-[68px]">
         <Brand />
-        <span aria-hidden className="hidden h-8 w-px bg-line sm:block" />
-        <nav aria-label="Primary" className="no-scrollbar order-last flex w-full gap-5 overflow-x-auto pb-2 sm:order-none sm:w-auto sm:flex-1 sm:pb-0">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="whitespace-nowrap text-sm font-medium text-ink underline-offset-4 hover:underline">
-              {item.label}
-            </Link>
-          ))}
+        <span aria-hidden className="hidden h-8 w-px bg-line lg:block" />
+        <nav aria-label="Primary" className="hidden flex-1 gap-5 lg:flex">
+          {/* usePathname is request data on routes with parameters, so it streams in behind the same links. */}
+          <Suspense fallback={NAV.map((i) => <Link key={i.href} href={i.href} className="whitespace-nowrap border-b-2 border-transparent py-1 text-sm font-medium text-ink">{i.label}</Link>)}>
+            <DesktopNav items={NAV} />
+          </Suspense>
         </nav>
-        <div className="ml-auto flex items-center gap-4 sm:ml-0">
+        <div className="ml-auto flex items-center gap-3 sm:gap-4">
           {SITE.phone && (
-            <a href={telHref(SITE.phone)} className="hidden whitespace-nowrap text-sm font-semibold text-ink lg:inline">
+            <a href={telHref(SITE.phone)} className="hidden whitespace-nowrap text-sm font-semibold text-ink xl:inline">
               {SITE.phone}
             </a>
           )}
-          <Link href="/stock" className="hidden whitespace-nowrap text-sm font-medium text-sub sm:inline">Browse stock</Link>
+          <Link href="/stock" className="hidden whitespace-nowrap text-sm font-medium text-sub underline-offset-4 hover:text-ink hover:underline sm:inline">Browse stock</Link>
           <Suspense fallback={<span className="hidden whitespace-nowrap text-sm font-medium text-sub sm:inline">Sign in</span>}>
             <AccountLink />
           </Suspense>
-          <Link href="/request"><Button>Get a quote</Button></Link>
+          <Link href="/request" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-sm bg-accent px-4 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90">Get a quote</Link>
+          <Suspense fallback={<span className="h-11 w-9 lg:hidden" />}>
+            <MobileMenu items={MENU} />
+          </Suspense>
         </div>
       </div>
     </header>

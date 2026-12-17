@@ -33,7 +33,7 @@ const INCOTERM_ROWS: Array<{ item: string; fob: string; cfr: string; cif: string
 ];
 
 const SHIPS_WITH = [
-  { name: 'Export certificate', note: 'Proves the unit was formally de-registered in Japan for export (輸出抹消仮登録証明書).' },
+  { name: 'Export certificate', note: 'Proves the unit was formally de-registered in Japan for export.' },
   { name: 'Bill of lading (B/L)', note: 'The carrier’s document of title; your agent presents it to release the unit at your port.' },
   { name: 'Commercial invoice', note: 'States the agreed price and Incoterm; customs uses it for valuation.' },
   { name: 'Pre-shipment inspection certificate', note: 'Issued by an inspection company in Japan where your country requires one before import.' },
@@ -54,7 +54,7 @@ export default async function ShippingPage() {
   const psiPorts = destinations.filter((d) => PSI_COUNTRIES.includes(d.country_code));
 
   return (
-    <main className="mx-auto flex max-w-[1200px] flex-col gap-12 px-4 py-10">
+    <main className="mx-auto flex max-w-[1200px] flex-col gap-12 px-4 py-10 *:min-w-0">
       <PageHeader
         eyebrow="Logistics"
         title="From a Japanese port to yours"
@@ -76,7 +76,7 @@ export default async function ShippingPage() {
           <h2 id="incoterms-heading" className="text-2xl font-semibold tracking-tight text-ink">FOB, C&amp;F or CIF: what each covers</h2>
           <p className="text-sm text-sub">Most buyers choose C&amp;F and insure locally; CIF if you want one invoice for everything.</p>
         </div>
-        <div className="overflow-x-auto">
+        <div role="group" aria-label="Price terms table" tabIndex={0} className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line text-left font-mono text-[11px] uppercase tracking-[0.14em] text-sub">
@@ -108,11 +108,11 @@ export default async function ShippingPage() {
           <p className="mt-3 text-sm leading-relaxed text-paper/80">
             It depends on the port, the unit&rsquo;s size, and the carrier&rsquo;s rate on the day, so we do not publish a flat figure. What you get instead is an itemised quotation within one business day, valid for seven days, showing every line separately so nothing is hidden in the total.
           </p>
-          <dl className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
+          <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
             {['Vehicle price (FOB)', 'Ocean freight to your port', 'Marine insurance (CIF only)', 'Pre-shipment inspection, if required', 'Document courier', 'Nothing else'].map((line) => (
-              <div key={line} className="flex items-center gap-2"><span className="h-1.5 w-1.5 flex-none rounded-full bg-accent" aria-hidden />{line}</div>
+              <li key={line} className="flex items-center gap-2"><span className="h-1.5 w-1.5 flex-none rounded-full bg-accent" aria-hidden />{line}</li>
             ))}
-          </dl>
+          </ul>
         </div>
         <div className="flex flex-col justify-between gap-4 rounded-sm border border-paper/15 p-5">
           <p className="text-sm leading-relaxed text-paper/80">Pick a unit, choose your port, and the quotation arrives by email with the sailing schedule. No account needed.</p>

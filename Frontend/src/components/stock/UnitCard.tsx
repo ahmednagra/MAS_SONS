@@ -61,7 +61,7 @@ export function UnitCard({ unit, priority = false, destinations, nowMs }: UnitCa
             <Placeholder category={unit.category} />
           )}
           {/* Readable surface for the badges regardless of the photo. */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/30 to-transparent" />
           <span className="absolute bottom-2.5 left-2.5 rounded-sm bg-white/95 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#1b2027]">
             Grade {unit.auction_grade}
           </span>
@@ -76,19 +76,21 @@ export function UnitCard({ unit, priority = false, destinations, nowMs }: UnitCa
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
         <div>
           <h3 className="text-[15px] font-medium leading-tight text-ink">
             <Link href={`/stock/${unit.slug}`} className="after:absolute after:inset-0 after:content-['']">
               {unit.year} {unit.make} {unit.model}
             </Link>
           </h3>
-          <p className="mt-1.5 font-mono text-[11px] tracking-wide text-sub">{spec.join(' · ') || unit.body_type}</p>
+          <ul className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 font-mono text-[11px] tracking-wide text-sub">
+            {(spec.length ? spec : [unit.body_type]).map((s) => <li key={s} className="whitespace-nowrap">{s}</li>)}
+          </ul>
         </div>
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-3">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5 border-t border-line pt-3">
           <div>
             <p className="font-mono text-[1.15rem] font-semibold tabular-nums tracking-tight text-ink">${unit.price_usd.toLocaleString('en-US')}</p>
-            <p className="font-mono text-[11px] text-sub">FOB {unit.port}</p>
+            <p className="whitespace-nowrap font-mono text-[11px] text-sub">FOB {unit.port}</p>
           </div>
           <div className="relative z-10">
             {destinations ? (

@@ -36,8 +36,8 @@ export function Brand({ variant = 'header' }: { variant?: 'header' | 'footer' })
           style={{ fontWeight: 700 }}>
           {SITE.brand}
         </span>
-        <span className={`mt-1.5 font-semibold uppercase tracking-[0.22em] text-sub ${footer ? 'text-[11px]' : 'text-[9.5px]'}`}>
-          {footer ? `株式会社 · ${SITE.address.split(',')[0]}, Japan` : SITE.brandDescriptor}
+        <span className={`mt-1.5 font-semibold uppercase tracking-[0.22em] text-sub ${footer ? 'text-[11px]' : 'hidden text-[9.5px] sm:block'}`}>
+          {footer ? `${SITE.address.split(',')[0]}, Japan` : SITE.brandDescriptor}
         </span>
       </span>
     </Link>

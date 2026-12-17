@@ -3,6 +3,21 @@ import { formatInt, formatUsd } from '@/lib/format';
 import { CountUp } from '@/components/stock/CountUp';
 import type { MarketPosition, PricePoint, Unit } from '@/types/stock';
 
+const ordinal = (n: number | null | undefined) => {
+  if (n == null) return '—';
+  const suffix = ['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? 'th';
+  return `${n}${suffix}`;
+};
+
+/** About `count` axis values a person would choose: 50,000 and 100,000 rather than 52,649 and 105,299. */
+function roundTicks(min: number, max: number, count: number): number[] {
+  const rough = (max - min) / count || 1;
+  const size = 10 ** Math.floor(Math.log10(rough));
+  const step = size * ([1, 2, 2.5, 5, 10].find((m) => m * size >= rough) ?? 10);
+  const first = Math.ceil(min / step) * step;
+  return Array.from({ length: Math.max(0, Math.floor((max - first) / step) + 1) }, (_, i) => first + i * step);
+}
+
 export function MarketPositionPanel({ unit, market, points }: { unit: Unit; market: MarketPosition; points: PricePoint[] }) {
   const usage = unit.category === 'vehicle' ? unit.mileage_km : unit.operating_hours;
   if (market.peer_count === 0) return null;
@@ -16,7 +31,7 @@ export function MarketPositionPanel({ unit, market, points }: { unit: Unit; mark
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 *:min-w-0 md:grid-cols-2">
         <PriceRange unit={unit} market={market} />
         <UsageGauge usage={usage} market={market} />
         <div className="md:col-span-2"><PriceScatter market={market} points={points} /></div>
@@ -40,7 +55,7 @@ function PriceRange({ unit, market }: { unit: Unit; market: MarketPosition }) {
     <figure className="rounded-sm border border-line bg-surface p-5" data-reveal>
       <figcaption className="flex items-baseline justify-between text-xs font-semibold uppercase tracking-wider text-sub">
         <span>Asking price vs peers</span>
-        <span className="text-ink">{market.price_percentile}th percentile</span>
+        <span className="text-ink">{ordinal(market.price_percentile)} percentile</span>
       </figcaption>
       <div className="relative mt-8 h-2.5 rounded-sm bg-line">
         <div className="absolute inset-y-0 origin-left rounded-sm bg-ink/20" style={{ left: `${pct(min)}%`, width: `${pct(max) - pct(min)}%`, animation: 'grow 0.8s ease-out both' }} />
@@ -75,7 +90,7 @@ function UsageGauge({ usage, market }: { usage: number | null | undefined; marke
   const label = market.usage_unit === 'km' ? 'Mileage' : 'Operating hours';
 
   return (
-    <figure className="grid grid-cols-[auto_1fr] items-center gap-5 rounded-sm border border-line bg-surface p-5" data-reveal>
+    <figure className="flex flex-wrap items-center gap-5 rounded-sm border border-line bg-surface p-5" data-reveal>
       <svg viewBox="0 0 160 96" className="h-[96px] w-[160px]" role="img" aria-label={`${label} ${formatInt(usage)} ${market.usage_unit}, ${Math.abs(delta)}% ${delta <= 0 ? 'below' : 'above'} the peer average of ${formatInt(avg)}`}>
         <path d={`M10 86 A ${r} ${r} 0 0 1 150 86`} fill="none" stroke="var(--color-line)" strokeWidth="12" strokeLinecap="round" />
         <path
@@ -83,12 +98,12 @@ function UsageGauge({ usage, market }: { usage: number | null | undefined; marke
           strokeDasharray={len}
           style={{ ['--arc-len' as string]: len, ['--arc-target' as string]: len * (1 - fill), strokeDashoffset: len * (1 - fill), animation: 'drawarc 1.1s cubic-bezier(.2,.8,.2,1) both' }}
         />
-        <line x1="80" y1="86" x2="80" y2="24" stroke="var(--color-sub)" strokeWidth="1" strokeDasharray="3 3" />
+        <line x1="80" y1="54" x2="80" y2="24" stroke="var(--color-sub)" strokeWidth="1" strokeDasharray="3 3" />
         <text x="80" y="18" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="var(--color-sub)">PEER AVG</text>
         <text x="80" y="76" textAnchor="middle" fontSize="16" fontWeight="600" fill="var(--color-ink)">{formatInt(usage)}</text>
         <text x="80" y="90" textAnchor="middle" fontSize="8" fontWeight="600" letterSpacing="1" fill="var(--color-sub)">{market.usage_unit.toUpperCase()}</text>
       </svg>
-      <figcaption>
+      <figcaption className="min-w-0 flex-1 basis-44">
         <p className="text-xs font-semibold uppercase tracking-wider text-sub">{label} vs peers</p>
         <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
           <CountUp value={Math.abs(delta)} suffix="%" /> <span className="text-base font-medium text-sub">{delta <= 0 ? 'below' : 'above'} average</span>
@@ -112,7 +127,6 @@ function PriceScatter({ market, points }: { market: MarketPosition; points: Pric
   const yMax = Math.max(...ys) * 1.08;
   const sx = (v: number) => PL + (v / xMax) * (W - PL - PR);
   const sy = (v: number) => PT + (1 - (v - yMin) / (yMax - yMin || 1)) * (H - PT - PB);
-  const ticks = (n: number, max: number, min = 0) => Array.from({ length: n + 1 }, (_, i) => min + ((max - min) * i) / n);
   const current = plotted.find((p) => p.is_current);
 
   return (
@@ -125,21 +139,21 @@ function PriceScatter({ market, points }: { market: MarketPosition; points: Pric
         </span>
       </figcaption>
       <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 min-w-[520px] w-full" role="img" aria-label={`Scatter chart of ${plotted.length} units: price against ${market.usage_unit}`}>
-          {ticks(4, yMax, yMin).map((t) => (
+        <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 min-w-[520px] w-full" role="group" aria-label={`Scatter chart of ${plotted.length} units: price against ${market.usage_unit}`}>
+          {roundTicks(yMin, yMax, 4).map((t) => (
             <g key={`y${t}`}>
               <line x1={PL} x2={W - PR} y1={sy(t)} y2={sy(t)} stroke="var(--color-line)" strokeWidth="1" />
               <text x={PL - 8} y={sy(t) + 3.5} textAnchor="end" fontSize="10" fill="var(--color-sub)">{formatUsd(t)}</text>
             </g>
           ))}
-          {ticks(5, xMax).map((t) => (
+          {roundTicks(0, xMax, 5).map((t) => (
             <text key={`x${t}`} x={sx(t)} y={H - PB + 18} textAnchor="middle" fontSize="10" fill="var(--color-sub)">{formatInt(Math.round(t))}</text>
           ))}
           <text x={(PL + W - PR) / 2} y={H - 6} textAnchor="middle" fontSize="10" fontWeight="600" letterSpacing="1" fill="var(--color-sub)">
             {market.usage_unit === 'km' ? 'MILEAGE (KM)' : 'OPERATING HOURS'}
           </text>
           {plotted.filter((p) => !p.is_current).map((p, i) => (
-            <Link key={p.id} href={`/stock/${p.slug}`}>
+            <Link key={p.id} href={`/stock/${p.slug}`} aria-label={`${p.year}, ${formatUsd(p.price_usd)}, ${formatInt(p.usage as number)} ${market.usage_unit}`}>
               <circle
                 cx={sx(p.usage as number)} cy={sy(p.price_usd)} r="6" fill="var(--color-sub)" fillOpacity="0.45"
                 style={{ transformBox: 'fill-box', transformOrigin: 'center', animation: `pop 0.5s ease-out ${120 + i * 35}ms both` }}
@@ -171,20 +185,20 @@ function GradeBars({ market, current }: { market: MarketPosition; current: strin
   return (
     <figure className="rounded-sm border border-line bg-surface p-5" data-reveal>
       <figcaption className="text-xs font-semibold uppercase tracking-wider text-sub">Grades among peers</figcaption>
-      <dl className="mt-4 flex flex-col gap-2">
+      <ul className="mt-4 flex flex-col gap-2">
         {market.grade_distribution.map((g, i) => {
           const active = g.grade === current;
           return (
-            <div key={g.grade} className="grid grid-cols-[2.4rem_1fr_2.5rem] items-center gap-2.5">
-              <dt className={`text-sm font-semibold tabular-nums ${active ? 'text-accent' : 'text-ink'}`}>{g.grade}{active && <span className="sr-only"> (this unit)</span>}</dt>
+            <li key={g.grade} className="grid grid-cols-[2.4rem_1fr_2.5rem] items-center gap-2.5">
+              <span className={`text-sm font-semibold tabular-nums ${active ? 'text-accent' : 'text-ink'}`}>{g.grade}{active && <span className="sr-only"> (this unit)</span>}</span>
               <div className="h-2.5 overflow-hidden rounded-sm bg-line">
                 <div className={`h-full origin-left rounded-sm ${active ? 'bg-accent' : 'bg-ink/30'}`} style={{ width: `${(g.count / max) * 100}%`, animation: `grow 0.7s ease-out ${i * 70}ms both` }} />
               </div>
-              <dd className="text-right text-xs font-medium tabular-nums text-sub">{g.count}</dd>
-            </div>
+              <span className="text-right text-xs font-medium tabular-nums text-sub">{g.count}</span>
+            </li>
           );
         })}
-      </dl>
+      </ul>
     </figure>
   );
 }

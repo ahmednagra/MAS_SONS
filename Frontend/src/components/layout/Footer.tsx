@@ -24,6 +24,12 @@ export function Footer({ destinations = [] }: { destinations?: Destination[] }) 
     `Exporting from ${SITE.originPorts.join(' and ')}`,
     'Repair history stated on every unit',
   ];
+  // A channel that isn't set up yet says so. Never show a made-up or masked number: people try to call it.
+  const channels = [
+    { label: 'WhatsApp', text: 'WhatsApp', href: SITE.whatsapp && whatsappHref(SITE.whatsapp, `Hello ${SITE.name}, I am interested in a vehicle.`), external: true },
+    { label: 'Phone', text: SITE.phone, href: SITE.phone && telHref(SITE.phone) },
+    { label: 'Email', text: SITE.email, href: SITE.email && `mailto:${SITE.email}` },
+  ];
 
   return (
     <footer className="border-t border-line bg-surface">
@@ -51,21 +57,20 @@ export function Footer({ destinations = [] }: { destinations?: Destination[] }) 
           <FooterList title="Company" links={COMPANY} />
 
           <div>
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sub">Contact</h3>
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sub">Contact</h2>
             <ul className="mt-3 flex flex-col gap-2.5 text-sm text-ink">
-              {SITE.whatsapp && (
-                <li>
-                  <a href={whatsappHref(SITE.whatsapp, `Hello ${SITE.name}, I am interested in a vehicle.`)} target="_blank" rel="noopener" className="inline-flex items-center gap-2 underline-offset-4 hover:underline">
-                    <Dot /> WhatsApp
-                  </a>
+              {channels.map((c) => (
+                <li key={c.label} className="flex items-center gap-2">
+                  {c.href ? (
+                    <a href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener' } : {})} className="inline-flex items-center gap-2 underline-offset-4 hover:underline"><Dot /> {c.text}</a>
+                  ) : <span className="text-sub">{c.label}: coming soon</span>}
                 </li>
-              )}
-              {SITE.phone && <li><a href={telHref(SITE.phone)} className="inline-flex items-center gap-2 underline-offset-4 hover:underline"><Dot /> {SITE.phone}</a></li>}
-              {SITE.email && <li><a href={`mailto:${SITE.email}`} className="inline-flex items-center gap-2 underline-offset-4 hover:underline"><Dot /> {SITE.email}</a></li>}
+              ))}
+              {channels.some((c) => !c.href) && <li><Link href="/request" className="font-medium underline underline-offset-4">Write to us with the quote form</Link></li>}
               <li className="text-sub">{SITE.hours}</li>
               <li className="text-sub">{SITE.address}</li>
               <li className="pt-1">
-                <Link href={SITE.jpSiteHref} className="font-medium underline-offset-4 hover:underline" lang="ja">車を売る · Sell to us (日本語)</Link>
+                <Link href={SITE.jpSiteHref} className="font-medium underline-offset-4 hover:underline">Sell to us (Japanese site)</Link>
               </li>
             </ul>
           </div>
@@ -74,7 +79,7 @@ export function Footer({ destinations = [] }: { destinations?: Destination[] }) 
           {destinations.length > 0 && (
             <section aria-labelledby="footer-ports" className="border-t border-line pt-5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 id="footer-ports" className="font-mono text-[11px] uppercase tracking-[0.16em] text-sub">We ship to</h3>
+                <h2 id="footer-ports" className="font-mono text-[11px] uppercase tracking-[0.16em] text-sub">We ship to</h2>
                 <p className="text-[11px] text-sub">Typical sailing days from Japan · C&amp;F quoted per port</p>
               </div>
               <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-2">
@@ -100,13 +105,13 @@ export function Footer({ destinations = [] }: { destinations?: Destination[] }) 
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-xs text-sub">
-          <span>© {SITE.legalName}</span>
+          <span>© {SITE.name}</span>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-1">
-            <Link href="/privacy" className="underline-offset-4 hover:text-ink hover:underline">Privacy</Link>
-            <Link href="/terms" className="underline-offset-4 hover:text-ink hover:underline">Terms</Link>
+            <Link href="/privacy" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-ink hover:underline">Privacy</Link>
+            <Link href="/terms" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-ink hover:underline">Terms</Link>
             <span aria-hidden>·</span>
             <Link href="/" className="text-ink" aria-current="page">English</Link>
-            <Link href={SITE.jpSiteHref} lang="ja" className="underline-offset-4 hover:text-ink hover:underline">日本語</Link>
+            <Link href={SITE.jpSiteHref} hrefLang="ja" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-ink hover:underline">Japanese</Link>
           </nav>
         </div>
       </div>
@@ -117,10 +122,10 @@ export function Footer({ destinations = [] }: { destinations?: Destination[] }) 
 function FooterList({ title, links }: { title: string; links: Array<{ label: string; href: string }> }) {
   return (
     <div>
-      <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sub">{title}</h3>
+      <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sub">{title}</h2>
       <ul className="mt-3 flex flex-col gap-2">
         {links.map((link) => (
-          <li key={link.href}><Link href={link.href} className="text-sm text-ink underline-offset-4 hover:underline">{link.label}</Link></li>
+          <li key={link.href}><Link href={link.href} className="inline-flex min-h-6 items-center text-sm text-ink underline-offset-4 hover:underline">{link.label}</Link></li>
         ))}
       </ul>
     </div>

@@ -139,6 +139,7 @@ def test_a_replaced_or_removed_sheet_is_really_deleted(db, storage, staff):
 
 @pytest.mark.parametrize("over, says", [
     ({"repair_history": None}, "repair history"), ({"make": "架空重機"}, "make from the list of names"), ({"model": "ﾊｲｴｰｽ"}, "model in English"),
+    ({"description": "程度良好です"}, "description in English"), ({"color": "白"}, "colour in English"),
     ({}, None), ({"repair_history": True}, None),
 ])
 def test_publishing_needs_an_answer_on_repairs_and_english_names(db, staff, over, says):

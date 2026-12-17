@@ -1,19 +1,20 @@
 // Company contact and identity — the single source every header, footer, utility bar
 // and floating contact button reads. Contact channels come from NEXT_PUBLIC_* env so a
-// placeholder number can never ship: an unset channel is simply not rendered.
+// placeholder number can never ship: an unset channel is shown as "coming soon" in the footer and on /sell.
 const fromEnv = (value: string | undefined) => {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
 };
 
+/** English only: buyers abroad read these. Japanese wording belongs in SITE_JA. */
 export const SITE = {
   name: 'M.A.S & SONS',
-  /** Display wordmark used in the header, footer, and logo lockup. Legal and invoice name stays `legalName`. */
+  /** Display wordmark used in the header, footer, and logo lockup. */
   brand: 'MAS',
   brandDescriptor: 'Vehicles & equipment · Japan',
-  legalName: 'M.A.S & SONS 株式会社',
   tagline: 'Used vehicles & heavy equipment · exported from Japan',
-  license: '古物商許可 第401210001551',
+  licenseNumber: '401210001551',
+  license: 'Licence No. 401210001551',
   address: 'Shimotsuma, Ibaraki, Japan',
   hours: 'Mon–Sat · 09:00–18:00 JST',
   originPorts: ['Yokohama', 'Nagoya'] as const,
@@ -30,6 +31,7 @@ export const SITE = {
 
 /** Japanese wording for the domestic site. The licence line must name the holder, the commission and the number. */
 export const SITE_JA = {
+  legalName: 'M.A.S & SONS 株式会社',
   legal: [
     ['名称', 'M.A.S & SONS 株式会社'],
     ['所在地', '茨城県下妻市'],

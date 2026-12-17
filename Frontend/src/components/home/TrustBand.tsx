@@ -25,6 +25,7 @@ export function TrustBand({
   const stats = [
     { target: facets.vehicles, label: 'Vehicles in stock' },
     { target: facets.equipment, label: 'Machines in stock' },
+    { target: facets.makes.length, label: 'Makes in stock' },
     { target: portCount, label: 'Destination ports' },
   ];
   // Approved reviews only — the homepage never shows anything a moderator hasn't cleared,

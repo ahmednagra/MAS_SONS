@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { BrandMark } from '@/components/layout/Brand';
-import { SITE, SITE_JA } from '@/config/site';
+import { SITE_JA } from '@/config/site';
 import '../globals.css';
 
 // The storefront's webfonts hold no Japanese. Every device already has a good Japanese face, and using it saves megabytes.
@@ -15,7 +15,7 @@ export default function JpLayout({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 px-4 py-3">
             <Link href="/sell" className="flex items-center gap-3 rounded-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
               <BrandMark size={34} />
-              <span className="text-[15px] font-bold leading-tight">{SITE.legalName}</span>
+              <span className="text-[15px] font-bold leading-tight">{SITE_JA.legalName}</span>
             </Link>
             <Link href="/" lang="en" className="text-sm font-medium text-sub underline-offset-4 hover:text-ink hover:underline">English</Link>
           </div>

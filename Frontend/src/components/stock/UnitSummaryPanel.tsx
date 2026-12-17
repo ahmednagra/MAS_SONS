@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { env } from '@/lib/env';
+import { SITE, whatsappHref } from '@/config/site';
 import { formatUsage, formatUsd } from '@/lib/format';
 import { Badge, Card, StatusPill } from '@/components/ui';
 import type { MarketPosition, Unit } from '@/types/stock';
@@ -8,8 +8,8 @@ export function UnitSummaryPanel({ unit, market }: { unit: Unit; market: MarketP
   const title = `${unit.year} ${unit.make} ${unit.model}`;
   const usageUnit = unit.category === 'vehicle' ? 'km' : 'hrs';
   const usage = unit.category === 'vehicle' ? unit.mileage_km : unit.operating_hours;
-  const wa = env.NEXT_PUBLIC_WHATSAPP_NUMBER
-    ? `https://wa.me/${env.NEXT_PUBLIC_WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hello M.A.S & SONS, I'm interested in ${title} (ref ${unit.slug}).`)}`
+  const wa = SITE.whatsapp
+    ? whatsappHref(SITE.whatsapp, `Hello M.A.S & SONS, I'm interested in ${title} (ref ${unit.slug}).`)
     : null;
   const belowMedian = market?.price_median != null && unit.price_usd < market.price_median;
 
@@ -32,7 +32,7 @@ export function UnitSummaryPanel({ unit, market }: { unit: Unit; market: MarketP
       </div>
 
       <Card>
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-sub">Vehicle price · FOB {unit.port}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-sub">{unit.category === 'vehicle' ? 'Vehicle' : 'Machine'} price · FOB {unit.port}</p>
         <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight text-ink">{formatUsd(unit.price_usd)}</p>
         {market && market.peer_count > 0 && market.price_median != null && (
           <p className="mt-2 text-xs text-sub">

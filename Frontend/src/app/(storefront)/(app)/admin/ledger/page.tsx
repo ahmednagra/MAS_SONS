@@ -94,6 +94,8 @@ async function LedgerContent({ searchParams }: { searchParams: Search }) {
   );
 }
 
+export const metadata = { title: 'Dealer ledger — staff' };
+
 export default function LedgerPage({ searchParams }: { searchParams: Search }) {
   return (
     <div className="flex flex-col gap-6">

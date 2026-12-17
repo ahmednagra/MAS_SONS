@@ -46,19 +46,19 @@ export function StockTable() {
             <TableHeaderCell>Unit</TableHeaderCell>
             <TableHeaderCell>Price</TableHeaderCell>
             <TableHeaderCell>Status</TableHeaderCell>
-            <TableHeaderCell>Website</TableHeaderCell>
+            <TableHeaderCell className="hidden sm:table-cell">Website</TableHeaderCell>
           </TableHead>
           <tbody>
             {data.items.map((unit) => (
               <TableRow key={unit.id}>
-                <TableCell>
+                <TableCell className="min-w-36">
                   <Link href={`/admin/stock/${unit.slug}`} className="font-medium text-ink hover:text-accent">
                     {[unit.year, unit.make, unit.model].filter(Boolean).join(' ')}
                   </Link>
                 </TableCell>
                 <TableCell className="tabular-nums">{unit.price_usd == null ? '—' : formatUsd(unit.price_usd)}</TableCell>
                 <TableCell>{UNIT_STATUS_LABEL[unit.status]}</TableCell>
-                <TableCell className="text-sub">{isPublicStatus(unit.status) ? 'Visible' : 'Hidden'}</TableCell>
+                <TableCell className="hidden text-sub sm:table-cell">{isPublicStatus(unit.status) ? 'Visible' : 'Hidden'}</TableCell>
               </TableRow>
             ))}
           </tbody>

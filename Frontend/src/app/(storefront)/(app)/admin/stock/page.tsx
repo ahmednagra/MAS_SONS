@@ -7,6 +7,8 @@ import { StockTable } from '@/components/admin/StockTable';
 // internal, staff-only table; client-only fetch via StockTable's useStockList is simpler and
 // correct, matching the guide's plain "Internal Staff Admin" pattern rather than its separate,
 // optional SSR-prefetch one.
+export const metadata = { title: 'Stock — staff' };
+
 export default function AdminStockPage() {
   return <StockTable />;
 }

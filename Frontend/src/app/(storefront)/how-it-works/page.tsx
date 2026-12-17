@@ -14,6 +14,7 @@ export default function HowItWorksPage() {
         title="The same six steps, every time — no surprises mid-purchase."
         description="Whether you're buying a unit already in stock or asking us to source one at auction, every order follows this sequence from first contact to customs clearance."
       />
+      <h2 className="sr-only">The six steps</h2>
       <HowItWorksSteps />
     </main>
   );

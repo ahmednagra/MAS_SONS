@@ -25,7 +25,7 @@ export default function RequestPage({ searchParams }: { searchParams: Promise<Ra
     <main className="mx-auto max-w-[880px] px-4 py-16">
       <PageHeader
         eyebrow="Quote & sourcing"
-        title="Tell us what you need. We reply with the real sheet."
+        title="Tell us what you need. We reply with a written price."
         description="One form for both cases: a quote on a unit already in stock, or a brief for us to bid on at Japanese auction. Either way you get a written price before you commit."
       />
       <Suspense fallback={<div className="h-[32rem] rounded-sm border border-line bg-surface" aria-busy />}>

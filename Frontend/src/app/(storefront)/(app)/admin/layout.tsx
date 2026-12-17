@@ -33,10 +33,10 @@ function AdminSkeleton() {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-10">
+    <main className="mx-auto max-w-[1200px] px-4 py-8 sm:py-10">
       <Suspense fallback={<AdminSkeleton />}>
         <StaffGate>{children}</StaffGate>
       </Suspense>
-    </div>
+    </main>
   );
 }

@@ -48,7 +48,7 @@ export function FilterPanel({ facets: initialFacets, values: initialValues = {},
   const fmt = (n: number) => n.toLocaleString('en-US');
   // Keep the chosen value selectable even when the cascade drops it to zero matches.
   const options = (list: Array<{ value: string; count: number }>, chosen?: string) =>
-    list.filter((o) => o.count > 0 || o.value === chosen);
+    [...list.filter((o) => o.count > 0 || o.value === chosen), ...(chosen && !list.some((o) => o.value === chosen) ? [{ value: chosen, count: 0 }] : [])];
 
   const inline = layout === 'inline';
   // Inline: two even rows of five slots on wide screens (make, model, body, year, price / steering+grade, fuel, range note, button).
@@ -205,10 +205,10 @@ export function FilterPanel({ facets: initialFacets, values: initialValues = {},
 
   return (
     <div>
-      <input suppressHydrationWarning type="checkbox" id="stock-filters" defaultChecked={active > 0} className="peer sr-only" aria-controls="stock-filters-panel" />
+      <input suppressHydrationWarning type="checkbox" id="stock-filters" defaultChecked={active > 0} className="peer sr-only lg:hidden" aria-label="Show filters" aria-controls="stock-filters-panel" />
       <label
         htmlFor="stock-filters"
-        className="flex cursor-pointer items-center justify-between rounded-sm border border-line bg-surface px-4 py-3 text-sm font-medium text-ink lg:hidden"
+        className="flex cursor-pointer items-center justify-between rounded-sm border border-line bg-surface px-4 py-3 text-sm font-medium text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent lg:hidden"
       >
         <span>Filters{active > 0 && <span className="ml-1.5 font-mono text-[11px] text-sub">({active})</span>}</span>
         <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
