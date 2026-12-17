@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   // The /sell form sends up to six photos through a Server Action; the default is 1 MB.
   experimental: { serverActions: { bodySizeLimit: "12mb" } },
   images: {
+    // Next refuses to fetch images from private addresses. On a developer's machine that's where the photos are.
+    dangerouslyAllowLocalIP: !siteUrl || siteUrl.hostname === "localhost",
     remotePatterns: [
       ...siteUploads,
       // TODO: point this at the real storage/CDN host once provisioned.

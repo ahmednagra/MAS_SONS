@@ -197,7 +197,7 @@ function Headline({ unit, market, usage }: { unit: Unit; market: MarketPosition;
   const lines: string[] = [];
   if (pp != null) lines.push(pp <= 35 ? `Priced in the cheapest ${pp}% of comparable stock.` : pp >= 65 ? `Priced above ${pp}% of comparable stock — expect a higher grade or spec to match.` : 'Priced right around the middle of comparable stock.');
   if (usage != null && up != null) lines.push(up <= 35 ? `Lower ${market.usage_unit === 'km' ? 'mileage' : 'hours'} than ${100 - up}% of peers.` : up >= 65 ? `Higher ${market.usage_unit === 'km' ? 'mileage' : 'hours'} than most peers — reflected in the price.` : 'Typical usage for its peer group.');
-  lines.push(unit.repair_history ? 'Repair history is disclosed on the auction sheet — ask us for the full record.' : 'No repair history recorded by the auction inspector.');
+  lines.push(unit.repair_history ? 'Repair history is disclosed on the auction sheet — ask us for the full record.' : 'No repair history recorded.');
 
   return (
     <div className="flex flex-col justify-center gap-3 rounded-sm bg-ink p-5 text-paper" data-reveal>

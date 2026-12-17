@@ -1,12 +1,9 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
+import { PHOTO_TYPE_LABEL as TYPE_LABEL } from '@/lib/photos';
 import type { PhotoType, UnitImage } from '@/types/stock';
 
-const TYPE_LABEL: Record<PhotoType, string> = {
-  exterior: 'Exterior', interior: 'Interior', engine_bay: 'Engine bay',
-  undercarriage: 'Undercarriage', odometer: 'Odometer', other: 'Other',
-};
 
 export function UnitGallery({ images, title }: { images: UnitImage[]; title: string }) {
   const sorted = useMemo(() => [...images].sort((a, b) => a.sort_order - b.sort_order), [images]);

@@ -80,7 +80,9 @@ type Nullable<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | null };
 export type StaffUnitSummary = Nullable<UnitSummary, Unfinished>;
 
 // AdminUnitResponse — staff only.
-export interface AdminUnit extends Nullable<Unit, Unfinished | 'chassis_number' | 'description'> {
+export interface AdminUnit extends Nullable<Unit, Unfinished | 'chassis_number' | 'description' | 'repair_history'> {
+  /** What still stops this unit from being published, in words. */
+  missing_to_publish: string[];
   next_statuses: UnitStatus[];
   status_history: UnitStatusChange[];
 }

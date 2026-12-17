@@ -9,7 +9,7 @@ from app.Core.Storage.uploads import read_bounded
 from app.Models import User
 from app.Schemas.stock import (
     AdminUnitResponse, StaffStockListResponse, StaffUnitResponse, StockSearchParams, UnitDetailsUpdate,
-    UnitImageResponse, UnitStatusUpdate,
+    UnitImageResponse, UnitPhotoOrder, UnitPhotoUpdate, UnitStatusUpdate,
 )
 from app.Utils.Enums import UnitStatus
 from app.Utils.Helpers import require_staff
@@ -70,6 +70,27 @@ def remove_unit_photo(id: int, image_id: int, staff: User = Depends(require_staf
     AdminStockController.remove_photo(id, image_id, staff, db)
 
 
+@router.post("/{id}/images/{image_id}/restore", response_model=UnitImageResponse)
+def restore_unit_photo(id: int, image_id: int, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    """Undo a removal."""
+    return AdminStockController.restore_photo(id, image_id, staff, db)
+
+
+@router.patch("/{id}/images/{image_id}", response_model=UnitImageResponse)
+def set_unit_photo_type(
+    id: int, image_id: int, data: UnitPhotoUpdate, staff: User = Depends(require_staff), db: Session = Depends(get_db),
+):
+    return AdminStockController.set_photo_type(id, image_id, data, staff, db)
+
+
+@router.put("/{id}/images/order", response_model=list[UnitImageResponse])
+def reorder_unit_photos(
+    id: int, data: UnitPhotoOrder, staff: User = Depends(require_staff), db: Session = Depends(get_db),
+):
+    """Send every photo id in its new order. 409 if a photo was added or removed in the meantime."""
+    return AdminStockController.reorder_photos(id, data, staff, db)
+
+
 @router.put("/{id}/auction-sheet", response_model=StaffUnitResponse)
 def set_unit_auction_sheet(
     id: int, file: UploadFile = File(...), staff: User = Depends(require_staff), db: Session = Depends(get_db),
@@ -78,3 +99,9 @@ def set_unit_auction_sheet(
     return AdminStockController.set_auction_sheet(
         id, content=read_bounded(file), content_type=file.content_type, staff=staff, db=db,
     )
+
+
+@router.delete("/{id}/auction-sheet", status_code=status.HTTP_204_NO_CONTENT)
+def remove_unit_auction_sheet(id: int, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    """Take the sheet off the website and delete the file."""
+    AdminStockController.remove_auction_sheet(id, staff, db)

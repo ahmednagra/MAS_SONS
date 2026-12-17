@@ -9,6 +9,7 @@ def make_unit(db, status, make="Lifecycle Test", **over) -> Unit:
     fields = dict(
         slug=f"lifecycle-{uuid.uuid4().hex}", category="vehicle", body_type="Van", make=make, model="Probe",
         year=2020, price_usd=1000, port="Yokohama", auction_grade="4", chassis_number="TEST-1", description="probe",
+        repair_history=False,
         status=status,
     )
     unit = Unit(**{**fields, **over})

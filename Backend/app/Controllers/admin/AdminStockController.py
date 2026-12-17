@@ -7,7 +7,7 @@ from typing import Optional
 from app.Models import Unit, User
 from app.Schemas.stock import (
     AdminUnitResponse, StaffStockListResponse, StaffUnitResponse, StockSearchParams, UnitDetailsUpdate,
-    UnitImageResponse, UnitStatusUpdate,
+    UnitImageResponse, UnitPhotoOrder, UnitPhotoUpdate, UnitStatusUpdate,
 )
 from app.Services.StockService import StockService
 from app.Services.UnitDetailsService import UnitDetailsService
@@ -119,14 +119,69 @@ class AdminStockController:
             raise
 
     @staticmethod
+    def restore_photo(id: int, image_id: int, staff: User, db: Session) -> UnitImageResponse:
+        try:
+            image = UploadService.restore_unit_photo(id, image_id, db)
+            Audit.record(
+                db, entity_type="unit", entity_id=id, action="update", actor_type="staff",
+                actor_user_id=staff.id, changed_fields={"image_restored": image_id},
+            )
+            db.commit()
+            return image
+        except HTTPException:
+            db.rollback()
+            raise
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Error in restore_photo: {e}")
+            raise
+
+    @staticmethod
+    def set_photo_type(id: int, image_id: int, data: UnitPhotoUpdate, staff: User, db: Session) -> UnitImageResponse:
+        try:
+            image = UploadService.set_unit_photo_type(id, image_id, data.photo_type, db)
+            Audit.record(
+                db, entity_type="unit", entity_id=id, action="update", actor_type="staff",
+                actor_user_id=staff.id, changed_fields={"image_id": image_id, "photo_type": data.photo_type},
+            )
+            db.commit()
+            return image
+        except HTTPException:
+            db.rollback()
+            raise
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Error in set_photo_type: {e}")
+            raise
+
+    @staticmethod
+    def reorder_photos(id: int, data: UnitPhotoOrder, staff: User, db: Session) -> list[UnitImageResponse]:
+        try:
+            images = UploadService.reorder_unit_photos(id, data.image_ids, db)
+            Audit.record(
+                db, entity_type="unit", entity_id=id, action="update", actor_type="staff",
+                actor_user_id=staff.id, changed_fields={"image_order": data.image_ids},
+            )
+            db.commit()
+            return images
+        except HTTPException:
+            db.rollback()
+            raise
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Error in reorder_photos: {e}")
+            raise
+
+    @staticmethod
     def set_auction_sheet(id: int, *, content: bytes, content_type: Optional[str], staff: User, db: Session) -> StaffUnitResponse:
         try:
-            url = UploadService.attach_unit_auction_sheet(id, content=content, content_type=content_type, db=db)
+            url, replaced = UploadService.attach_unit_auction_sheet(id, content=content, content_type=content_type, db=db)
             Audit.record(
                 db, entity_type="unit", entity_id=id, action="update", actor_type="staff",
                 actor_user_id=staff.id, changed_fields={"auction_sheet_url": url},
             )
             db.commit()
+            UploadService.delete_file(replaced)
             return StockService.get_for_staff(db, Unit.id == id)
         except HTTPException:
             db.rollback()
@@ -134,4 +189,22 @@ class AdminStockController:
         except Exception as e:
             db.rollback()
             logger.error(f"Error in set_auction_sheet: {e}")
+            raise
+
+    @staticmethod
+    def remove_auction_sheet(id: int, staff: User, db: Session) -> None:
+        try:
+            removed = UploadService.remove_unit_auction_sheet(id, db)
+            Audit.record(
+                db, entity_type="unit", entity_id=id, action="update", actor_type="staff",
+                actor_user_id=staff.id, changed_fields={"auction_sheet_url": None},
+            )
+            db.commit()
+            UploadService.delete_file(removed)
+        except HTTPException:
+            db.rollback()
+            raise
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Error in remove_auction_sheet: {e}")
             raise

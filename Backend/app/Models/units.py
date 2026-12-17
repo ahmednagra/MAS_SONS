@@ -30,7 +30,7 @@ class Unit(Base):
     operating_hours = Column(Integer)
     steering_position = Column(Text)
     auction_grade = Column(Text)
-    repair_history = Column(Boolean, nullable=False, server_default=text("false"))
+    repair_history = Column(Boolean)  # NULL = nobody has checked yet; never assume "no"
     one_owner = Column(Boolean)
     auction_sheet_url = Column(Text)
     chassis_number = Column(Text)
@@ -65,7 +65,8 @@ class Unit(Base):
         ),
         CheckConstraint(
             "status NOT IN ('available','reserved') OR "
-            "num_nulls(body_type, year, price_usd, port, auction_grade, chassis_number, description) = 0",
+            "num_nulls(body_type, year, price_usd, port, auction_grade, chassis_number, description, "
+            "repair_history) = 0",
             name="ck_units_published_complete",
         ),
         CheckConstraint("price_usd > 0", name="chk_units_price_positive"),

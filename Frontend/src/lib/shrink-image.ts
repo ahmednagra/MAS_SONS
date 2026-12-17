@@ -1,14 +1,13 @@
-const MAX_EDGE = 1600;
 const QUALITY = 0.82;
 
 /**
- * Redraws a photo as a JPEG of at most 1600px. Phone photos are 3–10 MB, which is slow on mobile data; redrawing
+ * Redraws a photo as a JPEG no larger than `maxEdge` pixels. Phone photos are 3–10 MB, which is slow on mobile data; redrawing
  * also drops the hidden data in the file, including where it was taken. Rejects if the browser can't read the file.
  */
-export async function shrinkImage(file: File): Promise<Blob> {
+export async function shrinkImage(file: File, maxEdge = 1600): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   try {
-    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));

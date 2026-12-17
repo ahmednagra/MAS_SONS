@@ -43,7 +43,7 @@ Each enquiry on the Japanese page saves three things together: the seller's own 
 | valued | Our offer |
 | declined | A note saying why |
 | purchased | Everything the ledger needs (below). Writes the purchase entry, then locks those fields |
-| available | Body type, year, price, port, grade, chassis or serial number, description |
+| available | Body type, year, price, port, grade, chassis or serial number, description, repair history, and the make and model in English letters |
 | sold | Nothing extra. Writes the sale entry |
 
 ## The ledger

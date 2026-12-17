@@ -7,6 +7,7 @@ import { logger } from '@/lib/logger';
 
 const log = logger.scope('fastapi');
 const REQUEST_TIMEOUT_MS = 15_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
 const REQUEST_ID_HEADER = 'X-Request-ID';
 
 function requestId(): string {
@@ -42,7 +43,8 @@ class ServerApiClient {
     const url = `${this.baseUrl}${endpoint}`;
     const id = requestId();
     const headers = new Headers(rest.headers);
-    headers.set('Content-Type', 'application/json');
+    // fetch sets the multipart boundary itself
+    if (!(rest.body instanceof FormData)) headers.set('Content-Type', 'application/json');
     headers.set(REQUEST_ID_HEADER, id);
     if (authToken) headers.set('Authorization', `Bearer ${authToken}`);
 
@@ -81,6 +83,10 @@ class ServerApiClient {
   }
   post<T>(endpoint: string, data: unknown, authToken?: string | null) {
     return this.request<T>(endpoint, { method: 'POST', body: JSON.stringify(data), authToken });
+  }
+  /** Files. Allows longer than JSON calls do. */
+  upload<T>(method: 'POST' | 'PUT', endpoint: string, body: FormData, authToken: string) {
+    return this.request<T>(endpoint, { method, body, authToken, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS) });
   }
   patch<T>(endpoint: string, data: unknown, authToken: string) {
     return this.request<T>(endpoint, { method: 'PATCH', body: JSON.stringify(data), authToken });

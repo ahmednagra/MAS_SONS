@@ -8,7 +8,7 @@ interface Outcome {
 }
 
 // Japanese keyboards often leave digits full-width (１２３); amounts are often typed with commas or a yen sign.
-const NUMBER = /(_jpy|_usd|_km|_hours|_age|^year|^party_age)$/;
+const NUMBER = /(_jpy|_usd|_km|_cc|_hours|_age|^year|^party_age)$/;
 const CODE = /(phone|_number|email|line_id)$/;
 
 function clean(name: string, raw: string): string {

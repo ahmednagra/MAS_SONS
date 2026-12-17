@@ -1,8 +1,8 @@
 import { serverApiClient } from '@/lib/server-api';
-import { unwrap } from '@/lib/api-result';
+import { assertOk, unwrap } from '@/lib/api-result';
 import { toQueryString } from '@/lib/query-string';
 import { ENDPOINTS } from '@/services/api/endpoints';
-import type { AdminStockSearchParams, AdminUnit, StaffStockListResponse, StockFacets, StockListResponse, StockSearchParams, Unit, UnitCategory, UnitInsights, UnitStatusUpdate, UnitSummary } from '@/types/stock';
+import type { AdminStockSearchParams, AdminUnit, StaffStockListResponse, StockFacets, StockListResponse, StockSearchParams, Unit, PhotoType, UnitCategory, UnitImage, UnitInsights, UnitStatusUpdate, UnitSummary } from '@/types/stock';
 
 // Backend caps this batch at 50 ids (400s past that) — trim defensively so a caller
 // with an unexpectedly large list (e.g. favorites) degrades instead of erroring.
@@ -38,6 +38,34 @@ export const updateUnitStatusServer = async (id: number, data: UnitStatusUpdate,
 
 export const updateUnitDetailsServer = async (id: number, data: object, authToken: string) =>
   unwrap(await serverApiClient.patch<AdminUnit>(ENDPOINTS.STOCK.ADMIN_UPDATE_DETAILS(String(id)), data, authToken));
+
+export const addPhotoServer = async (id: number, photo: File, type: PhotoType, authToken: string) => {
+  const body = new FormData();
+  body.set('file', photo);
+  body.set('photo_type', type);
+  return unwrap(await serverApiClient.upload<UnitImage>('POST', ENDPOINTS.STOCK.ADMIN_PHOTOS(String(id)), body, authToken));
+};
+
+export const setPhotoTypeServer = async (id: number, photoId: number, type: PhotoType, authToken: string) =>
+  unwrap(await serverApiClient.patch<UnitImage>(ENDPOINTS.STOCK.ADMIN_PHOTO(String(id), String(photoId)), { photo_type: type }, authToken));
+
+export const reorderPhotosServer = async (id: number, imageIds: number[], authToken: string) =>
+  unwrap(await serverApiClient.put<UnitImage[]>(ENDPOINTS.STOCK.ADMIN_PHOTO_ORDER(String(id)), { image_ids: imageIds }, authToken));
+
+export const removePhotoServer = async (id: number, photoId: number, authToken: string) =>
+  assertOk(await serverApiClient.delete(ENDPOINTS.STOCK.ADMIN_PHOTO(String(id), String(photoId)), authToken));
+
+export const restorePhotoServer = async (id: number, photoId: number, authToken: string) =>
+  unwrap(await serverApiClient.post<UnitImage>(ENDPOINTS.STOCK.ADMIN_PHOTO_RESTORE(String(id), String(photoId)), {}, authToken));
+
+export const setSheetServer = async (id: number, sheet: File, authToken: string) => {
+  const body = new FormData();
+  body.set('file', sheet);
+  return unwrap(await serverApiClient.upload<{ auction_sheet_url: string }>('PUT', ENDPOINTS.STOCK.ADMIN_SHEET(String(id)), body, authToken));
+};
+
+export const removeSheetServer = async (id: number, authToken: string) =>
+  assertOk(await serverApiClient.delete(ENDPOINTS.STOCK.ADMIN_SHEET(String(id)), authToken));
 
 export const getActiveStockCountServer = async () =>
   unwrap(await serverApiClient.get<{ count: number }>(ENDPOINTS.STOCK.COUNT)).count;

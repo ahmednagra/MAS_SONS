@@ -1,5 +1,6 @@
 # app/Services/UnitDetailsService.py
 # The listing details of a unit: what staff may edit, and what must be filled in before buyers see it.
+import re
 from decimal import Decimal
 from typing import Any
 
@@ -10,12 +11,13 @@ from sqlalchemy.orm import Session
 from app.Models import Unit
 from app.Schemas.stock import UnitDetailsUpdate
 from app.Utils.Enums import PUBLIC_UNIT_STATUSES
-from app.Utils.catalog_normalize import normalize_unit_fields
+from app.Utils.catalog_normalize import has_japanese, normalize_unit_fields, unit_slug
 
 # Mirrors ck_units_published_complete.
 REQUIRED_TO_PUBLISH = {
     "body_type": "body type", "year": "year", "price_usd": "price", "port": "port", "auction_grade": "grade",
     "chassis_number": "chassis or serial number", "description": "description",
+    "repair_history": "repair history",
 }
 
 
@@ -31,8 +33,14 @@ def lock_unit(unit_id: int, db: Session) -> Unit:
 
 class UnitDetailsService:
     @staticmethod
-    def require_publishable(unit: Unit) -> None:
+    def missing_to_publish(unit: Unit) -> list[str]:
         missing = [label for field, label in REQUIRED_TO_PUBLISH.items() if getattr(unit, field) is None]
+        # Otherwise コマツ and Komatsu become two makes in the buyers' filters.
+        return missing + [f"{field} in English letters" for field in ("make", "model") if has_japanese(getattr(unit, field))]
+
+    @staticmethod
+    def require_publishable(unit: Unit) -> None:
+        missing = UnitDetailsService.missing_to_publish(unit)
         if missing:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -53,6 +61,12 @@ class UnitDetailsService:
             if (float(old) if isinstance(old, Decimal) else old) != value:
                 setattr(unit, field, value)
                 changed[field] = value
+        # A name sent in Japanese gave an address like /stock/unit-3fa9c1d2. No such unit was ever published, so it can change.
+        unnamed = re.fullmatch(r"unit-([0-9a-f]{8})", unit.slug)
+        if unnamed and unit.status not in PUBLIC_UNIT_STATUSES:
+            slug = unit_slug(unit.make, unit.model, unnamed[1])
+            if slug != unit.slug:
+                unit.slug = changed["slug"] = slug
         if unit.status in PUBLIC_UNIT_STATUSES:
             UnitDetailsService.require_publishable(unit)
         return changed

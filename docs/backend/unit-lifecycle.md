@@ -18,6 +18,18 @@ The rules live in `Backend/app/Utils/Enums.py`.
 
 Don't add a status without an ADR. Some moves need details filled in first; see [buying records](buying.md).
 
+## Preparing a unit for buyers
+
+The staff page lists what is still missing (`missing_to_publish`, from `UnitDetailsService`).
+
+- **Repair history (修復歴) is empty until staff answer it.** Never give it a default: the website would then advertise "No
+  repair history" for a unit nobody checked.
+- **Make and model must be in English letters**, or コマツ and Komatsu become two makes in the filters. A unit that arrived
+  with a Japanese name has an address like `/stock/unit-3fa9c1d2`; it gets a readable one when its name is changed.
+- **Photos** are advised, not required. The first one is the main photo. Staff pages shrink them before sending, which
+  removes location data. Removing one only hides it, so it can be undone.
+- **The inspection sheet** is public. Replacing or deleting it deletes the file, in case it shows personal details.
+
 ## Rules for code
 
 - **Buyer-facing queries on `units` must include `StockService._public()`.** Use `StockService.require_public()` before

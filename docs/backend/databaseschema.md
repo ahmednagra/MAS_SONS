@@ -213,7 +213,7 @@ CREATE TABLE units (
     operating_hours              INTEGER CHECK (operating_hours IS NULL OR operating_hours >= 0),
     steering_position            TEXT CHECK (steering_position IN ('LHD','RHD')),
     auction_grade                TEXT NOT NULL CHECK (auction_grade IN ('5','4.5','4','3.5','3','R','RA')),
-    repair_history               BOOLEAN NOT NULL DEFAULT FALSE,
+    repair_history               BOOLEAN,  -- NULL until staff answer it; required to publish
     one_owner                    BOOLEAN,
     auction_sheet_url            TEXT,
     chassis_number               TEXT NOT NULL,

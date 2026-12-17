@@ -68,7 +68,7 @@ def test_first_contact_to_sale(db):
     _move(db, unit, staff, "draft")
     missing = _refused(lambda: _move(db, unit, staff, "available"), 409, "Buyers can't see")
     assert "price" in missing and "port" in missing and "serial" not in missing
-    UnitDetailsService.update(unit.id, UnitDetailsUpdate(
+    UnitDetailsService.update(unit.id, UnitDetailsUpdate(make="Komatsu", repair_history=False,
         body_type="Excavator", price_usd=21000, port="Yokohama", auction_grade="4", description="Runs well"), db)
     db.flush()
     _move(db, unit, staff, "available")

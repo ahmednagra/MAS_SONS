@@ -39,3 +39,16 @@ export function SaveBar({ label, pending, outcome }: { label: string; pending: b
     </div>
   );
 }
+
+/** A file picker that looks like a button. Clears itself, so the same file can be picked twice. */
+export function FileButton({ children, onFiles, disabled, ...props }: Omit<ComponentProps<'input'>, 'type' | 'onChange'> & { onFiles: (files: File[]) => void }) {
+  return (
+    <label className={`inline-flex min-h-11 items-center justify-center rounded-sm border border-ink px-4 text-sm font-semibold text-ink has-focus-visible:outline has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-paper'}`}>
+      {children}
+      <input
+        {...props} type="file" disabled={disabled} className="sr-only"
+        onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; if (files.length) onFiles(files); }}
+      />
+    </label>
+  );
+}

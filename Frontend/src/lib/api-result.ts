@@ -28,6 +28,11 @@ export class ApiError extends Error {
   }
 }
 
+/** For endpoints that answer 204: there is no data to unwrap, only a possible error to throw. */
+export function assertOk(result: ApiResult<unknown>): void {
+  if (result.error) throw result.error;
+}
+
 export function unwrap<T>(result: ApiResult<T>): T {
   if (result.error || result.data === null) throw result.error ?? new ApiError('No response data', { status: result.status });
   return result.data;

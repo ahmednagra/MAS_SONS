@@ -185,7 +185,7 @@ class StockService:
                 select(UnitImage.unit_id, UnitImage.url)
                 .distinct(UnitImage.unit_id)
                 .where(UnitImage.unit_id.in_(unit_ids), UnitImage.deleted_at.is_(None))
-                .order_by(UnitImage.unit_id, UnitImage.sort_order)
+                .order_by(UnitImage.unit_id, UnitImage.sort_order, UnitImage.id)
             )
             thumbnails = dict(db.execute(thumb_stmt).all())
 
@@ -318,7 +318,8 @@ class StockService:
         response = schema.model_validate(unit)
         # Pydantic doesn't validate on plain attribute assignment (validate_assignment is off by default) — model_validate() each raw ORM row explicitly, not…
         response.images = [
-            UnitImageResponse.model_validate(img) for img in unit.images if img.deleted_at is None
+            UnitImageResponse.model_validate(img)
+            for img in sorted(unit.images, key=lambda i: (i.sort_order, i.id)) if img.deleted_at is None
         ]
         response.features = [
             FeatureResponse.model_validate(uf.feature) for uf in unit.unit_features

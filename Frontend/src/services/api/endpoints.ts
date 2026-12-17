@@ -13,6 +13,11 @@ export const ENDPOINTS = {
     ADMIN_BY_SLUG: (slug: string) => `/admin/stock/${slug}`,
     ADMIN_UPDATE_STATUS: (id: string) => `/admin/stock/${id}/status`,
     ADMIN_UPDATE_DETAILS: (id: string) => `/admin/stock/${id}`,
+    ADMIN_PHOTOS: (id: string) => `/admin/stock/${id}/images`,
+    ADMIN_PHOTO_ORDER: (id: string) => `/admin/stock/${id}/images/order`,
+    ADMIN_PHOTO: (id: string, photoId: string) => `/admin/stock/${id}/images/${photoId}`,
+    ADMIN_PHOTO_RESTORE: (id: string, photoId: string) => `/admin/stock/${id}/images/${photoId}/restore`,
+    ADMIN_SHEET: (id: string) => `/admin/stock/${id}/auction-sheet`,
   },
   // Sellers' personal data, yen prices and the dealer ledger: buying staff only (ADD_UNIT: any staff).
   BUYING: {

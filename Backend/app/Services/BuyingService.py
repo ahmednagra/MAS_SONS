@@ -1,7 +1,6 @@
 # app/Services/BuyingService.py
 # Intake, seller and yen figures for a unit, and what each buying step needs before it may happen.
 import re
-import secrets
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -15,7 +14,7 @@ from app.Services.LedgerService import LedgerService
 from app.Services.UnitDetailsService import lock_unit
 from app.Utils.Enums import UnitStatus
 from app.Utils.Helpers import is_buying_staff
-from app.Utils.catalog_normalize import normalize_make
+from app.Utils.catalog_normalize import normalize_make, unit_slug
 
 JST = timezone(timedelta(hours=9))
 _BEFORE_PURCHASE = (UnitStatus.OFFERED, UnitStatus.VALUED, UnitStatus.DECLINED)
@@ -39,12 +38,6 @@ def _digits(phone: Optional[str]) -> str:
     return re.sub(r"\D", "", phone or "")
 
 
-def _slug(make: str, model: str) -> str:
-    """Readable where it can be, always unique. Names in Japanese script leave only the random part."""
-    words = re.sub(r"[^a-z0-9]+", "-", f"{make} {model}".lower()).strip("-")[:80]
-    return f"{words or 'unit'}-{secrets.token_hex(4)}"
-
-
 class BuyingService:
     @staticmethod
     def intake(data: UnitIntake, db: Session, *, reuse_seller: bool = True) -> Unit:
@@ -56,7 +49,7 @@ class BuyingService:
             raise _invalid("Enter the seller's name, or say that the unit is already ours.")
         make = normalize_make(data.make)
         unit = Unit(
-            slug=_slug(make, data.model), category=data.category, make=make, model=data.model, year=data.year,
+            slug=unit_slug(make, data.model), category=data.category, make=make, model=data.model, year=data.year,
             chassis_number=data.chassis_number or None,
             status=UnitStatus.DRAFT if data.already_owned else UnitStatus.OFFERED,
         )

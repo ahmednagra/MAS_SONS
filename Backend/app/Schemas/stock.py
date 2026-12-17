@@ -19,6 +19,15 @@ class UnitImageResponse(BaseModel):
     sort_order: int
 
 
+class UnitPhotoUpdate(BaseModel):
+    photo_type: Literal["exterior", "interior", "engine_bay", "undercarriage", "odometer", "other"]
+
+
+class UnitPhotoOrder(BaseModel):
+    """Every photo of the unit, in the order buyers should see them. The first is the main photo."""
+    image_ids: List[int] = Field(min_length=1, max_length=200)
+
+
 class FeatureResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -95,11 +104,13 @@ class StaffUnitResponse(UnitResponse):
     auction_grade: Optional[str] = None
     chassis_number: Optional[str] = None
     description: Optional[str] = None
+    repair_history: Optional[bool] = None
 
 
 class AdminUnitResponse(StaffUnitResponse):
     """What staff see: any status, where the unit may go next, and how it got here (newest first)."""
     next_statuses: List[UnitStatus] = []
+    missing_to_publish: List[str] = []
     status_history: List[UnitStatusChangeResponse] = []
 
 
@@ -189,6 +200,11 @@ class UnitDetailsUpdate(BaseModel):
     operating_hours: Optional[int] = Field(default=None, ge=0, le=1_000_000)
     auction_grade: Optional[Literal["5", "4.5", "4", "3.5", "3", "R", "RA"]] = None
     steering_position: Optional[Literal["LHD", "RHD"]] = None
+    repair_history: Optional[bool] = None
+    one_owner: Optional[bool] = None
+    engine: Optional[str] = Field(default=None, max_length=100)
+    displacement_cc: Optional[int] = Field(default=None, gt=0, le=200_000)
+    drivetrain: Optional[str] = Field(default=None, max_length=100)
     fuel_type: Optional[str] = Field(default=None, max_length=100)
     transmission: Optional[str] = Field(default=None, max_length=100)
     port: Optional[str] = Field(default=None, max_length=100)
