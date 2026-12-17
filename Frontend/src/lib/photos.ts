@@ -6,7 +6,7 @@ export const PHOTO_TYPE_LABEL: Record<PhotoType, string> = {
 };
 
 /** Includes the slug because Next keeps the last pages hidden in the document, and a plain #photos could match one of those. */
-export const sectionId = (section: 'photos' | 'sheet' | 'details', slug: string) => `${section}-${slug}`;
+export const sectionId = (section: 'photos' | 'sheet' | 'details' | 'features', slug: string) => `${section}-${slug}`;
 
 export const PHOTO_TYPES = Object.keys(PHOTO_TYPE_LABEL) as [PhotoType, ...PhotoType[]];
 

@@ -52,6 +52,7 @@ class UnitStatusService:
             **unit.model_dump(),
             next_statuses=list(UNIT_STATUS_TRANSITIONS[UnitStatus(unit.status)]),
             missing_to_publish=UnitDetailsService.missing_to_publish(unit, db),
+            feature_catalog=StockService.feature_catalog(unit.category, db),
             status_history=[
                 UnitStatusChangeResponse(
                     id=r.id, from_status=r.from_status, to_status=r.to_status, note=r.note,

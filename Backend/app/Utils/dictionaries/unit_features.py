@@ -1,7 +1,7 @@
 # app/Utils/dictionaries/unit_features.py
 
 """
-Seed unit_features — which of DEFAULT_FEATURES each seeded unit actually has, taken directly
+Seed unit_features — which features (migration 0007) each seeded unit actually has, taken directly
 from that unit's real source Options list. Keyed by (unit_slug, feature_name) so the seeder
 resolves both FKs after `units` and `features` have been seeded.
 """

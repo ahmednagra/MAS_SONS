@@ -6,7 +6,7 @@ from typing import Optional
 
 from app.Models import Unit, User
 from app.Schemas.stock import (
-    AdminUnitResponse, StaffStockListResponse, StaffUnitResponse, StockSearchParams, UnitDetailsUpdate,
+    AdminUnitResponse, StaffStockListResponse, StaffUnitResponse, StockSearchParams, UnitDetailsUpdate, UnitFeaturesUpdate,
     UnitImageResponse, UnitPhotoOrder, UnitPhotoUpdate, UnitStatusUpdate,
 )
 from app.Services.StockService import StockService
@@ -74,6 +74,25 @@ class AdminStockController:
         except Exception as e:
             db.rollback()
             logger.error(f"Error in update_details: {e}")
+            raise
+
+    @staticmethod
+    def update_features(id: int, data: UnitFeaturesUpdate, staff: User, db: Session) -> AdminUnitResponse:
+        try:
+            changed = UnitDetailsService.update_features(id, data, staff, db)
+            if changed:
+                Audit.record(
+                    db, entity_type="unit", entity_id=id, action="update", actor_type="staff",
+                    actor_user_id=staff.id, changed_fields=changed,
+                )
+            db.commit()
+            return UnitStatusService.admin_detail(db, Unit.id == id)
+        except HTTPException:
+            db.rollback()
+            raise
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Error in update_features: {e}")
             raise
 
     @staticmethod

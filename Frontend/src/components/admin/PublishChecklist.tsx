@@ -13,6 +13,7 @@ export function PublishChecklist({ unit }: { unit: AdminUnit }) {
     unit.images.length === 0 && { href: link('photos'), text: 'Photos. Without them buyers see an empty frame.' },
     !unit.images.some((i) => i.photo_type === 'odometer') && { href: link('photos'), text: `A photo of the ${vehicle ? 'odometer' : 'hour meter'}, with its type set to Odometer.` },
     (vehicle ? unit.mileage_km : unit.operating_hours) == null && { href: link('details'), text: `${vehicle ? 'Mileage' : 'Operating hours'}. Buyers see “Confirm on request” until it’s filled in.` },
+    unit.features.length === 0 && { href: link('features'), text: 'Features, such as air conditioning.' },
     !unit.auction_sheet_url && { href: link('sheet'), text: 'The inspection sheet.' },
   ].filter((a) => a !== false);
   const ready = unit.missing_to_publish.length === 0;

@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 from app.Utils.Logger import logger
 from app.Utils.db_initialization import (
     initialize_default_units,
-    initialize_default_features,
     initialize_default_unit_images,
     initialize_default_unit_features,
     initialize_default_destinations,
@@ -20,7 +19,6 @@ def initialize_all_default_data(db: Session):
         logger.info("Starting initialization of all default data...")
 
         initialize_default_units(db)
-        initialize_default_features(db)
         initialize_default_unit_images(db)
         initialize_default_unit_features(db)
         initialize_default_destinations(db)

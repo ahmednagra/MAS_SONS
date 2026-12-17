@@ -1,6 +1,7 @@
 # app/Services/UnitDetailsService.py
 # The listing details of a unit: what staff may edit, and what must be filled in before buyers see it.
 import re
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
 
@@ -8,8 +9,8 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.Models import Unit
-from app.Schemas.stock import UnitDetailsUpdate
+from app.Models import Feature, Unit, UnitFeature, User
+from app.Schemas.stock import UnitDetailsUpdate, UnitFeaturesUpdate
 from app.Services.ReferenceService import ReferenceService
 from app.Utils.Enums import PUBLIC_UNIT_STATUSES
 from app.Utils.catalog_normalize import has_japanese, unit_slug
@@ -73,3 +74,33 @@ class UnitDetailsService:
         if unit.status in PUBLIC_UNIT_STATUSES:
             UnitDetailsService.require_publishable(unit, db)
         return changed
+
+    @staticmethod
+    def update_features(unit_id: int, data: UnitFeaturesUpdate, staff: User, db: Session) -> dict[str, list[str]]:
+        """Tick and untick features; returns what changed, for the audit log. The caller commits."""
+        unit = lock_unit(unit_id, db)
+        add, remove = set(data.add), set(data.remove)
+        if add & remove:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="A feature can't be both added and removed.")
+        features = {f.id: f for f in db.execute(
+            select(Feature).where(Feature.id.in_(add | remove), Feature.deleted_at.is_(None))
+        ).scalars()}
+        if any(i not in features or features[i].applies_to not in (unit.category, "both") for i in add):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail="The list of features has changed. Reload the page and try again.",
+            )
+        links = {link.feature_id: link for link in db.execute(
+            select(UnitFeature).where(UnitFeature.unit_id == unit_id, UnitFeature.feature_id.in_(add | remove))
+        ).scalars()}
+        added = [i for i in add if i not in links or links[i].deleted_at is not None]
+        removed = [i for i in remove if i in links and links[i].deleted_at is None]
+        for i in added:
+            if i in links:
+                links[i].deleted_at, links[i].deleted_by = None, None
+            else:
+                db.add(UnitFeature(unit_id=unit_id, feature_id=i))
+        for i in removed:
+            links[i].deleted_at, links[i].deleted_by = datetime.now(timezone.utc), staff.id
+        db.flush()
+        changed = {"features_added": added, "features_removed": removed}
+        return {k: sorted(features[i].name if i in features else str(i) for i in ids) for k, ids in changed.items() if ids}

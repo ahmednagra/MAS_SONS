@@ -13,6 +13,7 @@ class Feature(Base):
 
     id = Column(BigInteger, primary_key=True)
     name = Column(Text, nullable=False)
+    name_ja = Column(Text)
     category = Column(Text, nullable=False)
     applies_to = Column(Text, nullable=False, server_default="both")
     created_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=func.now())

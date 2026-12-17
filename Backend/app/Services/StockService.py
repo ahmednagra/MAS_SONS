@@ -330,6 +330,14 @@ class StockService:
         return response
 
     @staticmethod
+    def feature_catalog(category: str, db: Session) -> list[FeatureResponse]:
+        rows = db.execute(
+            select(Feature).where(Feature.deleted_at.is_(None), Feature.applies_to.in_((category, "both")))
+            .order_by(Feature.category, Feature.name)
+        ).scalars()
+        return [FeatureResponse.model_validate(f) for f in rows]
+
+    @staticmethod
     def insights(slug: str, db: Session) -> UnitInsightsResponse:
         """Market position + comparables + shipping + equipment vocabulary for one unit's detail page."""
         unit = db.execute(
@@ -402,15 +410,7 @@ class StockService:
                 select(Destination).where(Destination.deleted_at.is_(None)).order_by(Destination.country_name)
             ).scalars().all()
         ]
-        feature_catalog = [
-            FeatureResponse.model_validate(f) for f in db.execute(
-                select(Feature)
-                .where(Feature.deleted_at.is_(None), Feature.applies_to.in_((unit.category, "both")))
-                .order_by(Feature.category, Feature.name)
-            ).scalars().all()
-        ]
-
         return UnitInsightsResponse(
             market=market, comparables=comparables, price_points=price_points,
-            destinations=destinations, feature_catalog=feature_catalog,
+            destinations=destinations, feature_catalog=StockService.feature_catalog(unit.category, db),
         )

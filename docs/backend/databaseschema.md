@@ -278,6 +278,7 @@ Controlled vocabulary of options/equipment (e.g. 'Air Conditioning', 'Power Stee
 CREATE TABLE features (
     id                           BIGSERIAL PRIMARY KEY,
     name                         TEXT NOT NULL,
+    name_ja                      TEXT,
     category                     TEXT NOT NULL CHECK (category IN ('comfort','safety','exterior','mechanical','equipment_attachment')),
     applies_to                   TEXT NOT NULL DEFAULT 'both' CHECK (applies_to IN ('vehicle','equipment','both')),
     created_at                   TIMESTAMPTZ NOT NULL DEFAULT now(),

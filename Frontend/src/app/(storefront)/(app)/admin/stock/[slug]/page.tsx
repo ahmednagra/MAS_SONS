@@ -11,6 +11,7 @@ import { getTermsServer } from '@/services/reference';
 import { BuyingPanel } from '@/components/admin/BuyingPanel';
 import { EnquiryCard } from '@/components/admin/EnquiryCard';
 import { CostsPanel } from '@/components/admin/CostsPanel';
+import { FeaturesPanel } from '@/components/admin/FeaturesPanel';
 import { PhotosPanel } from '@/components/admin/PhotosPanel';
 import { PublishChecklist } from '@/components/admin/PublishChecklist';
 import { SheetPanel } from '@/components/admin/SheetPanel';
@@ -50,6 +51,7 @@ async function UnitContent({ params }: { params: Promise<{ slug: string }> }) {
       <PhotosPanel unit={unit} />
       <SheetPanel unit={unit} />
       <UnitDetailsForm unit={unit} terms={terms} />
+      <FeaturesPanel unit={unit} />
       {!undecided && buying}
     </>
   );

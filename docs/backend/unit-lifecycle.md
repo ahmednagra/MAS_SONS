@@ -29,6 +29,10 @@ The staff page lists what is still missing (`missing_to_publish`, from `UnitDeta
   one when its name is changed.
 - **Photos** are advised, not required. The first one is the main photo. Staff pages shrink them before sending, which
   removes location data. Removing one only hides it, so it can be undone.
+- **Features** (air conditioning, hydraulic breaker and so on) are advised. Vehicles and equipment have their own lists, in
+  the `features` table with a Japanese name each. Add new ones in a migration, as 0007 does. Staff send only the boxes they
+  changed. Un-ticking keeps the row, so the sample data doesn't put the feature back at the next start. The website hides
+  the section until at least one is ticked.
 - **The inspection sheet** is public. Replacing or deleting it deletes the file, in case it shows personal details.
 
 ## Rules for code

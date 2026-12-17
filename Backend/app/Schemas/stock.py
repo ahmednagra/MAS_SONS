@@ -28,11 +28,20 @@ class UnitPhotoOrder(BaseModel):
     image_ids: List[int] = Field(min_length=1, max_length=200)
 
 
+class UnitFeaturesUpdate(BaseModel):
+    """Only what changed, so two people ticking different boxes don't undo each other."""
+    model_config = ConfigDict(extra="forbid")
+
+    add: List[int] = Field(default=[], max_length=200)
+    remove: List[int] = Field(default=[], max_length=200)
+
+
 class FeatureResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: str
+    name_ja: Optional[str] = None
     category: str
 
 
@@ -111,6 +120,7 @@ class AdminUnitResponse(StaffUnitResponse):
     """What staff see: any status, where the unit may go next, and how it got here (newest first)."""
     next_statuses: List[UnitStatus] = []
     missing_to_publish: List[str] = []
+    feature_catalog: List[FeatureResponse] = Field(default=[], description="Every feature this kind of unit can have")
     status_history: List[UnitStatusChangeResponse] = []
 
 

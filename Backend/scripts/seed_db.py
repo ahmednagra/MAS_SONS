@@ -1,6 +1,6 @@
 # scripts/seed_db.py
 # Seed step of scripts/deploy.sh. Idempotent:
-#   1. dictionaries — units, features, unit images, unit features, destinations
+#   1. dictionaries — units, unit images, unit features, destinations
 #      (app.Utils.db_init.initialize_all_default_data, the same call main.lifespan makes)
 #   2. demo staff admin — only when DEMO_ADMIN_EMAIL and DEMO_ADMIN_PASSWORD are set in the
 #      environment. Created once as staff/admin with a password identity; an existing live user

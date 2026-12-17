@@ -13,6 +13,7 @@ export const ENDPOINTS = {
     ADMIN_BY_SLUG: (slug: string) => `/admin/stock/${slug}`,
     ADMIN_UPDATE_STATUS: (id: string) => `/admin/stock/${id}/status`,
     ADMIN_UPDATE_DETAILS: (id: string) => `/admin/stock/${id}`,
+    ADMIN_FEATURES: (id: string) => `/admin/stock/${id}/features`,
     ADMIN_PHOTOS: (id: string) => `/admin/stock/${id}/images`,
     ADMIN_PHOTO_ORDER: (id: string) => `/admin/stock/${id}/images/order`,
     ADMIN_PHOTO: (id: string, photoId: string) => `/admin/stock/${id}/images/${photoId}`,

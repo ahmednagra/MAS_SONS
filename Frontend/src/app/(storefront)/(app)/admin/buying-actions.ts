@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { runAdminAction, type SaveResult } from '@/lib/admin-action';
 import { addCostServer, addUnitServer, correctLedgerServer, removeCostServer, updateTradeServer } from '@/services/buying';
-import { updateUnitDetailsServer } from '@/services/stock/stock.server';
+import { updateUnitDetailsServer, updateUnitFeaturesServer } from '@/services/stock/stock.server';
 import type { FormChanges } from '@/types/buying';
 
 const Id = z.number().int().positive();
@@ -30,6 +30,17 @@ export async function saveUnitDetails(unitId: number, slug: string, input: FormC
   // Giving a unit its English name also gives it a readable address, so this page has moved.
   if (result.slug && result.slug !== slug) redirect(`/admin/stock/${result.slug}`);
   return result;
+}
+
+const FeatureChanges = z.object({ add: z.array(Id).max(200), remove: z.array(Id).max(200) });
+
+export async function saveFeatures(unitId: number, input: { add: number[]; remove: number[] }): Promise<SaveResult> {
+  const parsed = FeatureChanges.safeParse(input);
+  if (!parsed.success) return { error: 'That didn’t work. Reload the page and try again.' };
+  return runAdminAction(async (token) => {
+    const unit = await updateUnitFeaturesServer(Id.parse(unitId), parsed.data, token);
+    updateTag(`unit:${unit.slug}`);
+  });
 }
 
 /** Keys that start with "seller." belong to the seller's own record. */

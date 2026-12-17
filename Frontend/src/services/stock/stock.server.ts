@@ -39,6 +39,9 @@ export const updateUnitStatusServer = async (id: number, data: UnitStatusUpdate,
 export const updateUnitDetailsServer = async (id: number, data: object, authToken: string) =>
   unwrap(await serverApiClient.patch<AdminUnit>(ENDPOINTS.STOCK.ADMIN_UPDATE_DETAILS(String(id)), data, authToken));
 
+export const updateUnitFeaturesServer = async (id: number, data: { add: number[]; remove: number[] }, authToken: string) =>
+  unwrap(await serverApiClient.patch<AdminUnit>(ENDPOINTS.STOCK.ADMIN_FEATURES(String(id)), data, authToken));
+
 export const addPhotoServer = async (id: number, photo: File, type: PhotoType, authToken: string) => {
   const body = new FormData();
   body.set('file', photo);

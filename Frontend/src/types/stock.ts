@@ -22,6 +22,7 @@ export interface UnitImage {
 export interface Feature {
   id: number;
   name: string;
+  name_ja?: string | null;
   category: FeatureCategory;
 }
 
@@ -83,6 +84,8 @@ export type StaffUnitSummary = Nullable<UnitSummary, Unfinished>;
 export interface AdminUnit extends Nullable<Unit, Unfinished | 'chassis_number' | 'description' | 'repair_history'> {
   /** What still stops this unit from being published, in words. */
   missing_to_publish: string[];
+  /** Every feature this kind of unit can have; `features` holds the ones it does. */
+  feature_catalog: Feature[];
   next_statuses: UnitStatus[];
   status_history: UnitStatusChange[];
 }

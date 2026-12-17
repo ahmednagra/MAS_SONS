@@ -1,21 +1,14 @@
-import type { Feature, FeatureCategory } from '@/types/stock';
-
-const CATEGORY_LABEL: Record<FeatureCategory, string> = {
-  safety: 'Safety & driver assistance',
-  comfort: 'Comfort & convenience',
-  exterior: 'Exterior',
-  mechanical: 'Mechanical',
-  equipment_attachment: 'Attachments',
-};
-const ORDER: FeatureCategory[] = ['safety', 'comfort', 'exterior', 'mechanical', 'equipment_attachment'];
+import { featureGroups } from '@/lib/features';
+import type { Feature } from '@/types/stock';
 
 /** Full controlled vocabulary with the unit's confirmed items ticked — a buyer sees
  *  what is *not* fitted as clearly as what is, which competitor listings hide. */
 export function EquipmentMatrix({ confirmed, catalog }: { confirmed: Feature[]; catalog: Feature[] }) {
-  const confirmedIds = new Set(confirmed.map((f) => f.id));
   const all = catalog.length ? catalog : confirmed;
-  const groups = ORDER.map((c) => ({ c, items: all.filter((f) => f.category === c) })).filter((g) => g.items.length);
-  if (!groups.length) return null;
+  const confirmedIds = new Set(confirmed.filter((f) => all.some((a) => a.id === f.id)).map((f) => f.id));
+  // A wall of empty boxes would read as "has nothing" when really nobody has checked.
+  if (!confirmedIds.size) return null;
+  const groups = featureGroups(all);
 
   return (
     <section aria-labelledby="equipment-heading" data-reveal>
@@ -25,8 +18,8 @@ export function EquipmentMatrix({ confirmed, catalog }: { confirmed: Feature[]; 
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {groups.map((g) => (
-          <div key={g.c} className="rounded-sm border border-line bg-surface p-4">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-sub">{CATEGORY_LABEL[g.c]}</h3>
+          <div key={g.category} className="rounded-sm border border-line bg-surface p-4">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-sub">{g.label}</h3>
             <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               {g.items.map((f) => {
                 const on = confirmedIds.has(f.id);

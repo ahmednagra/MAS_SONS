@@ -8,7 +8,7 @@ from app.Controllers.admin.AdminStockController import AdminStockController
 from app.Core.Storage.uploads import read_bounded
 from app.Models import User
 from app.Schemas.stock import (
-    AdminUnitResponse, StaffStockListResponse, StaffUnitResponse, StockSearchParams, UnitDetailsUpdate,
+    AdminUnitResponse, StaffStockListResponse, StaffUnitResponse, StockSearchParams, UnitDetailsUpdate, UnitFeaturesUpdate,
     UnitImageResponse, UnitPhotoOrder, UnitPhotoUpdate, UnitStatusUpdate,
 )
 from app.Utils.Enums import UnitStatus
@@ -46,6 +46,14 @@ def update_unit_details(
 ):
     """Change what the website says about a unit, price included. Only the fields sent are touched."""
     return AdminStockController.update_details(id, data, staff, db)
+
+
+@router.patch("/{id}/features", response_model=AdminUnitResponse)
+def update_unit_features(
+    id: int, data: UnitFeaturesUpdate, staff: User = Depends(require_staff), db: Session = Depends(get_db),
+):
+    """Tick or untick equipment features. Sending the same change twice is harmless."""
+    return AdminStockController.update_features(id, data, staff, db)
 
 
 @router.post("/{id}/images", response_model=UnitImageResponse, status_code=status.HTTP_201_CREATED)
