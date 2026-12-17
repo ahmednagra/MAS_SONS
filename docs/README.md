@@ -15,7 +15,7 @@ A change of direction gets a new ADR that names the one it replaces. Don't edit 
 
 | ADR | Decides | Built so far |
 |---|---|---|
-| [0001](decisions/0001-lifecycle-and-scope.md) | One inventory record from first seller contact, bilingual reference data, buying side first | Vehicles and equipment share one table, with the full [status lifecycle](backend/unit-lifecycle.md) and [buying records](backend/buying.md). Reference tables and the seller inbox are not built |
+| [0001](decisions/0001-lifecycle-and-scope.md) | One inventory record from first seller contact, bilingual reference data, buying side first | Vehicles and equipment share one table, with the full [status lifecycle](backend/unit-lifecycle.md) and [buying records](backend/buying.md). The `/sell` form feeds it. Reference tables are not built |
 | [0002](decisions/0002-commerce-capabilities.md) | Export, payments, referral commission, attribution, search aliases | FOB/CFR/CIF terms. The rest is not built |
 
 ## Guides and specs

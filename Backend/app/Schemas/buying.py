@@ -5,6 +5,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.Schemas.buyback_lead import BuybackLeadResponse
+
 Yen = Field(default=None, ge=0, le=100_000_000_000)
 Channel = Literal["line", "phone", "web", "walk_in", "referral", "auction", "other"]
 IdentityMethod = Literal[
@@ -104,6 +106,7 @@ class TradeResponse(BaseModel):
     sale_price_jpy: Optional[int] = None
     # True once bought: the purchase facts are in the ledger, so they change only through a correction there.
     purchase_locked: bool = False
+    enquiry: Optional[BuybackLeadResponse] = Field(default=None, description="What the seller sent, if they used the website")
     costs: list[CostResponse] = []
     costs_total_jpy: int = 0
     total_cost_jpy: Optional[int] = Field(default=None, description="Purchase price plus costs; empty until the purchase price is known")

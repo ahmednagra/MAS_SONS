@@ -13,7 +13,6 @@ from app.Schemas.buying import (
     CostCreate, LedgerCorrection, LedgerEntryResponse, LedgerListResponse, TradeResponse, TradeUpdate, UnitIntake,
 )
 from app.Schemas.stock import AdminUnitResponse
-from app.Services.BuyingService import BuyingService
 from app.Services.LedgerService import LedgerService
 from app.Utils.Helpers import require_buying_staff, require_staff
 from config.database import get_db
@@ -29,7 +28,7 @@ def add_unit(data: UnitIntake, staff: User = Depends(require_staff), db: Session
 
 @router.get("/stock/{id}/buying", response_model=TradeResponse)
 def get_buying(id: int, staff: User = Depends(require_buying_staff), db: Session = Depends(get_db)):
-    return BuyingService.get(id, db)
+    return AdminBuyingController.get(id, db)
 
 
 @router.patch("/stock/{id}/buying", response_model=TradeResponse)

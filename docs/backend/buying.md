@@ -11,6 +11,20 @@ Staff only. None of this may appear in a buyer-facing response, a public page or
 
 Profit = sale price − (purchase price + costs). It is worked out when read, never stored.
 
+## Enquiries from /sell
+
+Each enquiry on the Japanese page saves three things together: the seller's own words and photos (`buyback_leads`), an
+`offered` unit, and a new seller. Staff find it under **Offers** (`/admin/stock?status=offered`).
+
+- **Photos** travel with the form as files. The page shrinks them first, which also removes the location data phones add.
+  They stay with the enquiry and never join the unit's public gallery.
+- **Sending twice saves once**, through a `submission_id` made by the form.
+- **Limits** (in `BuybackLeadService`): 6 photos, 5 enquiries a day per phone number, 60 an hour in total. They count rows in
+  the table, so they work without Redis.
+- **A web enquiry is never joined to an existing seller**, because anyone can type someone else's name and number.
+- **Staff alerts name the unit, not the seller**, because they go to all staff.
+- **Contact buttons** appear when `NEXT_PUBLIC_CONTACT_PHONE` and `NEXT_PUBLIC_LINE_ID` are set.
+
 ## Who can do what
 
 | | Admin, stock manager | Sales |
@@ -54,4 +68,5 @@ Audit logs name the buying fields that changed, never their values.
 
 - Whether large machinery with a number plate counts as 自動車 rather than 機械工具類.
 - What to record when the seller is a company. We record the company and the contact person, with no age.
-- The privacy notice and how long to keep the details of sellers we declined.
+- The privacy notice on `/sell` (`SITE_JA.privacy` in `Frontend/src/config/site.ts`) and how long to keep the details of
+  sellers we declined. The notice says what the system does; nobody qualified has reviewed it.

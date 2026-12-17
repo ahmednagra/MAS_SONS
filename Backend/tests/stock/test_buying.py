@@ -178,9 +178,8 @@ def test_same_seller_is_reused_only_on_name_and_phone(db):
 
 
 def test_stock_we_already_own_starts_as_a_hidden_draft(db):
-    staff = make_user(db)
-    _refused(lambda: BuyingService.intake(UnitIntake(category="vehicle", make="a", model="b"), staff, db), 422)
-    unit = BuyingService.intake(UnitIntake(category="vehicle", make="toyota", model="b", already_owned=True), staff, db)
+    _refused(lambda: BuyingService.intake(UnitIntake(category="vehicle", make="a", model="b"), db), 422)
+    unit = BuyingService.intake(UnitIntake(category="vehicle", make="toyota", model="b", already_owned=True), db)
     assert (unit.status, unit.make) == ("draft", "Toyota")
     assert BuyingService.get(unit.id, db).seller is None
 

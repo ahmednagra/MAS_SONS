@@ -9,6 +9,8 @@ const siteUploads = siteUrl && siteUrl.hostname !== "localhost"
 
 const nextConfig: NextConfig = {
   cacheComponents: true, // Cache Components + PPR — see docs/RENDERING_AND_SEO_GUIDE.md
+  // The /sell form sends up to six photos through a Server Action; the default is 1 MB.
+  experimental: { serverActions: { bodySizeLimit: "12mb" } },
   images: {
     remotePatterns: [
       ...siteUploads,

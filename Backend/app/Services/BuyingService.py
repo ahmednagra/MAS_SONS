@@ -47,8 +47,11 @@ def _slug(make: str, model: str) -> str:
 
 class BuyingService:
     @staticmethod
-    def intake(data: UnitIntake, staff: User, db: Session) -> Unit:
-        """First contact, in under a minute: what it is and who has it. The caller commits."""
+    def intake(data: UnitIntake, db: Session, *, reuse_seller: bool = True) -> Unit:
+        """First contact, in under a minute: what it is and who has it. The caller commits.
+
+        reuse_seller=False for the public form: anyone can type someone else's name and phone number, and must not
+        be attached to a seller whose identity we already checked."""
         if not data.already_owned and not data.seller_name:
             raise _invalid("Enter the seller's name, or say that the unit is already ours.")
         make = normalize_make(data.make)
@@ -60,7 +63,7 @@ class BuyingService:
         db.add(unit)
         db.flush()
         if not data.already_owned:
-            party = BuyingService._same_seller(data.seller_name, data.seller_phone, db)
+            party = BuyingService._same_seller(data.seller_name, data.seller_phone, db) if reuse_seller else None
             if party is None:
                 party = Party(name=data.seller_name, phone=data.seller_phone or None)
                 db.add(party)

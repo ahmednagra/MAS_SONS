@@ -13,6 +13,7 @@ async function StaffGate({ children }: { children: React.ReactNode }) {
   if (!user || user.user_type !== 'staff') redirect('/login');
   const links = [
     { href: '/admin/stock', label: 'Stock' },
+    { href: '/admin/stock?status=offered', label: 'Offers' },
     { href: '/admin/stock/new', label: 'Add a unit' },
     ...(isBuyingStaff(user) ? [{ href: '/admin/ledger', label: 'Dealer ledger' }] : []),
   ];

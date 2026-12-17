@@ -1,4 +1,6 @@
 // Mirrors app/Schemas/buying.py. Staff only: never pass these to a public page or a cached function.
+import type { BuybackLead } from './buyback-leads';
+
 export type Channel = 'line' | 'phone' | 'web' | 'walk_in' | 'referral' | 'auction' | 'other';
 export type IdentityMethod =
   | 'drivers_license' | 'my_number_card' | 'residence_card' | 'other_document' | 'signed_statement' | 'third_party_inquiry';
@@ -39,6 +41,8 @@ export interface Trade {
   sale_price_jpy?: number | null;
   /** True once bought: those facts are in the ledger and change only through a correction there. */
   purchase_locked: boolean;
+  /** What the seller sent, if they used the website. */
+  enquiry?: BuybackLead | null;
   costs: UnitCost[];
   costs_total_jpy: number;
   total_cost_jpy?: number | null;

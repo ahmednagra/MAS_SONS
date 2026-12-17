@@ -1,27 +1,25 @@
 // Mirrors app/Schemas/buyback_lead.py — snake_case, no case-mapping layer.
-export type BuybackLeadStatus = 'new' | 'contacted' | 'closed';
-
 export interface BuybackLeadPhoto {
   id: number;
   url: string;
   sort_order: number;
 }
 
-// BuybackLeadCreate
-export interface CreateBuybackLead {
-  name: string;
-  phone: string;
-  vehicle_or_equipment_description: string;
-  photo_urls?: string[];
+// BuybackLeadReceipt — all the public form gets back.
+export interface BuybackLeadReceipt {
+  reference: number;
 }
 
-// BuybackLeadResponse
+// BuybackLeadResponse — buying staff only.
 export interface BuybackLead {
   id: number;
+  unit_id?: number | null;
   name: string;
   phone: string;
   vehicle_or_equipment_description: string;
-  status: BuybackLeadStatus;
+  location?: string | null;
+  is_movable?: boolean | null;
+  status: 'new' | 'contacted' | 'closed';
   created_at: string;
   photos: BuybackLeadPhoto[];
 }

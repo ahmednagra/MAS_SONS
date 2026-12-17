@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/get-current-user';
 import { isBuyingStaff } from '@/lib/buying';
 import { getTradeServer } from '@/services/buying';
 import { BuyingPanel } from '@/components/admin/BuyingPanel';
+import { EnquiryCard } from '@/components/admin/EnquiryCard';
 import { CostsPanel } from '@/components/admin/CostsPanel';
 import { UnitDetailsForm } from '@/components/admin/UnitDetailsForm';
 import { UnitStatusPanel } from '@/components/admin/UnitStatusPanel';
@@ -25,6 +26,7 @@ async function UnitContent({ params }: { params: Promise<{ slug: string }> }) {
     <>
       <h1 className="text-2xl font-semibold tracking-tight text-ink">{[unit.year, unit.make, unit.model].filter(Boolean).join(' ')}</h1>
       <UnitStatusPanel unit={unit} />
+      {trade?.enquiry && <EnquiryCard enquiry={trade.enquiry} />}
       {trade && <BuyingPanel trade={trade} />}
       {trade && <CostsPanel trade={trade} />}
       <UnitDetailsForm unit={unit} />

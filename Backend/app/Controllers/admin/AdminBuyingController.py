@@ -11,6 +11,7 @@ from app.Schemas.buying import (
     CostCreate, LedgerCorrection, LedgerEntryResponse, TradeResponse, TradeUpdate, UnitIntake,
 )
 from app.Schemas.stock import AdminUnitResponse
+from app.Services.BuybackLeadService import BuybackLeadService
 from app.Services.BuyingService import BuyingService
 from app.Services.LedgerService import LedgerService
 from app.Services.UnitStatusService import UnitStatusService
@@ -43,9 +44,15 @@ class AdminBuyingController:
     @staticmethod
     def intake(data: UnitIntake, staff: User, db: Session) -> AdminUnitResponse:
         with _transaction(db, "intake"):
-            unit = BuyingService.intake(data, staff, db)
+            unit = BuyingService.intake(data, db)
             _audit(db, unit.id, staff, {"status": unit.status, "make": unit.make, "model": unit.model}, action="create")
         return UnitStatusService.admin_detail(db, Unit.id == unit.id)
+
+    @staticmethod
+    def get(unit_id: int, db: Session) -> TradeResponse:
+        response = BuyingService.get(unit_id, db)
+        response.enquiry = BuybackLeadService.for_unit(unit_id, db)
+        return response
 
     @staticmethod
     def update(unit_id: int, data: TradeUpdate, staff: User, db: Session) -> TradeResponse:
@@ -53,21 +60,21 @@ class AdminBuyingController:
             fields = BuyingService.update(unit_id, data, db)
             if fields:
                 _audit(db, unit_id, staff, {"buying_fields": fields})
-        return BuyingService.get(unit_id, db)
+        return AdminBuyingController.get(unit_id, db)
 
     @staticmethod
     def add_cost(unit_id: int, data: CostCreate, staff: User, db: Session) -> TradeResponse:
         with _transaction(db, "add_cost"):
             cost = BuyingService.add_cost(unit_id, data, staff, db)
             _audit(db, unit_id, staff, {"cost_added": cost.id, "amount_jpy": cost.amount_jpy})
-        return BuyingService.get(unit_id, db)
+        return AdminBuyingController.get(unit_id, db)
 
     @staticmethod
     def remove_cost(unit_id: int, cost_id: int, staff: User, db: Session) -> TradeResponse:
         with _transaction(db, "remove_cost"):
             cost = BuyingService.remove_cost(unit_id, cost_id, staff, db)
             _audit(db, unit_id, staff, {"cost_removed": cost.id, "amount_jpy": cost.amount_jpy})
-        return BuyingService.get(unit_id, db)
+        return AdminBuyingController.get(unit_id, db)
 
     @staticmethod
     def correct_ledger(entry_id: int, data: LedgerCorrection, staff: User, db: Session) -> LedgerEntryResponse:
