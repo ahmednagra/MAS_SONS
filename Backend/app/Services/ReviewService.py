@@ -3,10 +3,11 @@
 from datetime import datetime, timezone
 from typing import Optional, Sequence
 
+from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.Models import QuoteRequest, Review, ReviewPhoto, ReviewReport, User
+from app.Models import Order, QuoteRequest, Review, ReviewPhoto, ReviewReport, User
 from app.Schemas.review import (
     ReviewCreate, ReviewModerate, ReviewPhotoResponse, ReviewReportCreate, ReviewReportResponse,
     ReviewResponse,
@@ -18,6 +19,9 @@ class ReviewService:
     @staticmethod
     def create(data: ReviewCreate, user: Optional[User], db: Session) -> ReviewResponse:
         quote = get_live(db, QuoteRequest, data.quote_request_id, "Quote request not found")
+        # A closed request isn't always a sale, so look for the order itself.
+        if db.execute(select(Order.id).where(Order.quote_request_id == quote.id, Order.cancelled_at.is_(None))).first() is None:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="You can review a purchase once it is an order.")
         row = Review(
             user_id=user.id if user else quote.user_id,
             quote_request_id=quote.id,

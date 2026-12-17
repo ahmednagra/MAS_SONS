@@ -339,6 +339,12 @@ CREATE TABLE quote_requests (
     quoted_price_usd             NUMERIC(12,2),
     quoted_at                    TIMESTAMPTZ,
     notes                        TEXT,
+    quote_items                  JSONB,  -- itemised answer; quoted_price_usd is its sum
+    quote_message                TEXT,
+    quote_valid_until            DATE,
+    quoted_by                    BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    close_reason                 TEXT,   -- staff only
+    sourcing_request_id          BIGINT REFERENCES sourcing_requests(id),  -- set when the unit was offered to a sourcing buyer
     created_at                   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at                   TIMESTAMPTZ NOT NULL DEFAULT now(),
     deleted_at                   TIMESTAMPTZ,
@@ -440,9 +446,12 @@ CREATE TABLE orders (
     incoterm                     TEXT NOT NULL CHECK (incoterm IN ('FOB','CFR','CIF')),
     destination_country          CHAR(2) NOT NULL REFERENCES destinations(country_code),
     invoice_number               TEXT,
-    payment_status               TEXT NOT NULL DEFAULT 'pending_invoice' CHECK (payment_status IN ('pending_invoice','invoiced','paid')),
+    payment_status               TEXT NOT NULL DEFAULT 'pending_invoice' CHECK (payment_status IN ('pending_invoice','invoiced','deposit_paid','paid')),
     shipping_status              TEXT NOT NULL DEFAULT 'pending' CHECK (shipping_status IN ('pending','booked','loaded','departed','arrived','customs_clearance','delivered')),
     shipping_status_updated_at   TIMESTAMPTZ,
+    cancelled_at                 TIMESTAMPTZ,
+    cancelled_by                 BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    cancel_reason                TEXT,
     created_at                   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at                   TIMESTAMPTZ NOT NULL DEFAULT now(),
     deleted_at                   TIMESTAMPTZ,
@@ -452,7 +461,9 @@ CREATE TABLE orders (
 
 CREATE INDEX idx_orders_user ON orders (user_id) WHERE user_id IS NOT NULL;
 CREATE INDEX idx_orders_unit ON orders (unit_id);
-CREATE UNIQUE INDEX uq_orders_quote_request ON orders (quote_request_id) WHERE quote_request_id IS NOT NULL;
+CREATE UNIQUE INDEX uq_orders_quote_request ON orders (quote_request_id) WHERE quote_request_id IS NOT NULL AND cancelled_at IS NULL;
+-- One buyer at most can have paid for a unit.
+CREATE UNIQUE INDEX uq_orders_unit_paid ON orders (unit_id) WHERE payment_status IN ('deposit_paid','paid') AND cancelled_at IS NULL AND deleted_at IS NULL;
 CREATE UNIQUE INDEX uq_orders_sourcing_request ON orders (sourcing_request_id) WHERE sourcing_request_id IS NOT NULL;
 CREATE UNIQUE INDEX uq_orders_invoice_number ON orders (invoice_number) WHERE invoice_number IS NOT NULL;
 CREATE INDEX idx_orders_status ON orders (payment_status, shipping_status) WHERE deleted_at IS NULL;

@@ -25,8 +25,10 @@ REQUIRED_TO_PUBLISH = {
 
 def lock_unit(unit_id: int, db: Session) -> Unit:
     """The live unit, locked until commit so staff acting at once are handled one after the other."""
+    db.flush()  # the fresh read below would otherwise discard changes not written yet
     unit = db.execute(
         select(Unit).where(Unit.id == unit_id, Unit.deleted_at.is_(None)).with_for_update()
+        .execution_options(populate_existing=True)  # not the copy this request loaded before it got the lock
     ).scalar_one_or_none()
     if unit is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unit not found")

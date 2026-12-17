@@ -25,6 +25,7 @@ A change of direction gets a new ADR that names the one it replaces. Don't edit 
 - [Rendering and SEO](RENDERING_AND_SEO_GUIDE.md) and [React Query](REACT_QUERY_GUIDE.md) — Frontend
 - [Unit lifecycle](backend/unit-lifecycle.md) — statuses, who sees what, allowed moves
 - [Buying records and the dealer ledger](backend/buying.md) — sellers, yen prices, costs, legal requirements
+- [Quotes, sourcing and orders](backend/sales.md) — from a buyer's question to delivery, and the email settings
 - [Bilingual names](backend/bilingual-names.md) — makes, types, fuels and ports in English and Japanese
 - [Database migrations](backend/migrations.md) — how to change the schema
 - [Database schema](backend/databaseschema.md), [directory structure](backend/directorystructure.md), [coding conventions](backend/codingconventions.md) — Backend

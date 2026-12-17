@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { cacheLife, cacheTag } from 'next/cache';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { listDestinationsServer } from '@/services/destinations';
+import { getUnitBySlugServer } from '@/services/stock/stock.server';
 import { RequestForm, type RequestPrefill } from './RequestForm';
 
 export const metadata = {
@@ -37,11 +38,16 @@ export default function RequestPage({ searchParams }: { searchParams: Promise<Ra
 
 async function RequestFormLoader({ searchParams }: { searchParams: Promise<RawParams> }) {
   const [params, destinations] = await Promise.all([searchParams, getDestinations()]);
+  const slug = str(params.unit, 200);
+  // A link from an old page or email may name a unit that has been sold since; then it is a request to find one.
+  const unit = slug ? await getUnitBySlugServer(slug).catch(() => null) : null;
   const prefill: RequestPrefill = {
     make: str(params.make, 60),
     model: str(params.model),
     destination: str(params.destination, 2)?.toUpperCase(),
-    unit: str(params.unit, 200),
+    unit: unit?.slug,
+    unitId: unit?.id,
+    unitTitle: unit ? `${unit.year} ${unit.make} ${unit.model}` : undefined,
   };
   return <RequestForm destinations={destinations} prefill={prefill} />;
 }

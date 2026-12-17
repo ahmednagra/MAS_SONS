@@ -1,8 +1,18 @@
-Your quote is ready
+Hi {{ contact_name }},
 
-Hi {{ contact_name }}, here is your delivered price for {{ unit_make }} {{ unit_model }} ({{ unit_year }}):
+Here is your quote for the {{ unit_name }}, {{ incoterm }} to {{ destination }}.
 
-${{ "%.2f"|format(quoted_price_usd) }} USD ({{ incoterm }})
-
-Reply to this email or contact us to proceed with your order.
+{% for name, amount in lines %}{{ name }}: ${{ "{:,.2f}".format(amount) }}
+{% endfor %}
+Total: ${{ "{:,.2f}".format(total) }} USD ({{ incoterm }})
+Valid until {{ valid_until }}
+{% if message %}
+{{ message }}
+{% endif %}
+{% if can_reply %}To go ahead, reply to this email.{% else %}To go ahead, write to us through our website and mention reference #{{ quote_request_id }}.{% endif %} We'll send a pro-forma invoice. Don't pay anything before you have it.
+{% if link %}
+See your quotes: {{ link }}
+{% endif %}
 Reference: #{{ quote_request_id }}
+
+M.A.S & SONS

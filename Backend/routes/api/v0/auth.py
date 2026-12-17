@@ -1,6 +1,6 @@
 # routes/api/v0/auth.py
 # Auth endpoints — multi-provider login, refresh rotation (databaseschema.md §1).
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.Controllers.AuthController import AuthController
@@ -36,8 +36,8 @@ def logout(data: LogoutRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/magic-link/request")
-def request_magic_link(data: MagicLinkRequest, db: Session = Depends(get_db)):
-    return AuthController.request_magic_link(data, db)
+def request_magic_link(data: MagicLinkRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    return AuthController.request_magic_link(data, db, background_tasks)
 
 
 @router.post("/magic-link/verify", response_model=TokenResponse)

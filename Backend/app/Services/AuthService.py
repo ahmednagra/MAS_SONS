@@ -11,7 +11,7 @@ from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.Models import AuthIdentity, MagicLinkToken, RefreshToken, User
@@ -21,6 +21,8 @@ from app.Utils.Net import safe_ip
 from config.settings import settings
 
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
+
+MAX_MAGIC_LINKS_PER_HOUR = 5
 
 _UNAUTHORIZED_HEADERS = {"WWW-Authenticate": "Bearer"}
 
@@ -183,8 +185,13 @@ class AuthService:
         return user
 
     @staticmethod
-    def request_magic_link(email: str, db: Session) -> str:
-        """Create a login token and return its RAW value for the caller to email; never log it."""
+    def request_magic_link(email: str, db: Session) -> Optional[str]:
+        """Create a login token and return its RAW value for the caller to email; never log it. None once someone has
+        asked too often, so the form can't be used to flood an inbox."""
+        recent = db.execute(select(func.count(MagicLinkToken.id)).where(
+            func.lower(MagicLinkToken.email) == email.lower(), MagicLinkToken.created_at > _now() - timedelta(hours=1))).scalar_one()
+        if recent >= MAX_MAGIC_LINKS_PER_HOUR:
+            return None
         raw = secrets.token_urlsafe(32)
         db.add(MagicLinkToken(
             email=email,

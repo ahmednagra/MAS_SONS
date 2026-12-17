@@ -21,6 +21,8 @@ class SMTPProvider(BaseEmailProvider):
         mime_message["Subject"] = message.subject
         mime_message["From"] = f"{settings.EMAIL_FROM_NAME} <{settings.EMAIL_FROM_ADDRESS}>"
         mime_message["To"] = message.to_email
+        if settings.EMAIL_REPLY_TO:
+            mime_message["Reply-To"] = settings.EMAIL_REPLY_TO
         mime_message.attach(MIMEText(message.text_body, "plain"))
         mime_message.attach(MIMEText(message.html_body, "html"))
 

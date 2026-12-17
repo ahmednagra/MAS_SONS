@@ -1,6 +1,6 @@
 # app/Controllers/AuthController.py
 # Multi-provider auth + refresh rotation endpoints (databaseschema.md §1).
-from fastapi import HTTPException, Request
+from fastapi import BackgroundTasks, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from app.Models import User
@@ -9,7 +9,9 @@ from app.Schemas.auth import (
     MagicLinkVerifyRequest, RefreshRequest, RegisterRequest, TokenResponse, UserResponse,
 )
 from app.Services.AuthService import AuthService
+from app.Services.Notifications.Email.EmailService import EmailService
 from app.Utils.Logger import logger
+from config.settings import settings
 
 
 class AuthController:
@@ -67,11 +69,17 @@ class AuthController:
             raise
 
     @staticmethod
-    def request_magic_link(data: MagicLinkRequest, db: Session) -> dict:
+    def request_magic_link(data: MagicLinkRequest, db: Session, background_tasks: BackgroundTasks) -> dict:
+        # The console provider writes emails to the log, and a sign-in link in a log is a way into the account.
+        if not settings.SITE_URL or (settings.EMAIL_PROVIDER == "console" and settings.ENVIRONMENT != "development"):
+            raise HTTPException(status_code=503, detail="Signing in by email isn't available yet. Use your password.")
         try:
-            AuthService.request_magic_link(data.email, db)  # raw token is returned for the email step
-            # TODO(emailsubsystem.md): send `raw_token` via EmailService's notifications/saved_search_digest-style template once implemented.
-            logger.info(f"Magic link requested for {data.email} (email dispatch not yet wired)")
+            token = AuthService.request_magic_link(data.email, db)
+            if token:
+                EmailService.send_template_in_background(
+                    background_tasks, to_email=data.email, template_name="auth/magic_link", subject="Your sign-in link",
+                    context={"link": f"{settings.SITE_URL.rstrip('/')}/api/v0/auth/magic-link/verify?token={token}"},
+                )
             return {"message": "If that email has an account, a sign-in link has been sent."}
         except HTTPException:
             raise

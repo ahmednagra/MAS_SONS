@@ -8,7 +8,7 @@ NOTIFICATION_TYPES: dict[str, dict] = {
     },
     "quote_request.quoted": {
         "category": "quote_request", "priority": "high", "applicable_recipient": "buyer",
-        "default_channels": {"email"}, "email_template": "quote_requests/quote_ready",
+        "default_channels": {"email", "in_app"}, "email_template": "quote_requests/quote_ready",
         "retention_days": 365,
     },
     "sourcing_request.received": {
@@ -24,6 +24,11 @@ NOTIFICATION_TYPES: dict[str, dict] = {
         "category": "buyback_lead", "priority": "normal", "applicable_recipient": "staff",
         "default_channels": {"in_app", "email"}, "email_template": "buyback_leads/staff_alert",
         "retention_days": 90,
+    },
+    "order.payment_received": {
+        "category": "order", "priority": "high", "applicable_recipient": "buyer",
+        "default_channels": {"email", "in_app"}, "email_template": "orders/payment_received",
+        "retention_days": 365,
     },
     "stock.shipment_update": {
         "category": "order", "priority": "high", "applicable_recipient": "buyer",

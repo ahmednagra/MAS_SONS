@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import { NotificationBell } from '@/components/account/NotificationBell';
 import { isBuyingStaff } from '@/lib/buying';
 import { getCurrentUser } from '@/lib/get-current-user';
 
@@ -15,13 +16,19 @@ async function StaffGate({ children }: { children: React.ReactNode }) {
     { href: '/admin/stock', label: 'Stock' },
     { href: '/admin/stock?status=offered', label: 'Offers' },
     { href: '/admin/stock/new', label: 'Add a unit' },
+    { href: '/admin/quotes', label: 'Quotes' },
+    { href: '/admin/sourcing', label: 'Sourcing' },
+    { href: '/admin/orders', label: 'Orders' },
     ...(isBuyingStaff(user) ? [{ href: '/admin/ledger', label: 'Dealer ledger' }, { href: '/admin/names', label: 'Names' }] : []),
   ];
   return (
     <>
-      <nav aria-label="Staff" className="mb-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-line pb-3 text-sm font-medium print:hidden">
-        {links.map((l) => <Link key={l.href} href={l.href} className="text-ink hover:text-accent">{l.label}</Link>)}
-      </nav>
+      <div className="mb-8 flex items-start justify-between gap-4 border-b border-line pb-3 print:hidden">
+        <nav aria-label="Staff" className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-medium">
+          {links.map((l) => <Link key={l.href} href={l.href} className="inline-flex min-h-9 items-center text-ink hover:text-accent">{l.label}</Link>)}
+        </nav>
+        <NotificationBell />
+      </div>
       {children}
     </>
   );

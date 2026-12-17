@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/get-current-user';
 import { getAccessToken } from '@/lib/session';
+import { INCOTERM_LABEL, PAYMENT_LABEL, SHIPPING_LABEL, formatDay, formatMoney } from '@/lib/sales';
 import { getOrderServer } from '@/services/orders';
 import { OrderFulfillmentForm } from '@/components/account/OrderFulfillmentForm';
 
@@ -33,23 +34,23 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
         <div>
           <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-sub">Price</dt>
-          <dd className="text-ink">${order.final_price_usd.toLocaleString('en-US')}</dd>
+          <dd className="text-ink">{formatMoney(order.final_price_usd)}</dd>
         </div>
         <div>
-          <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-sub">Incoterm</dt>
-          <dd className="text-ink">{order.incoterm}</dd>
+          <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-sub">Price term</dt>
+          <dd className="text-ink">{INCOTERM_LABEL[order.incoterm]}</dd>
         </div>
         <div>
           <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-sub">Destination</dt>
-          <dd className="text-ink">{order.destination_country}</dd>
+          <dd className="text-ink">{order.destination_name}</dd>
         </div>
         <div>
           <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-sub">Payment</dt>
-          <dd className="text-ink">{order.payment_status}</dd>
+          <dd className="text-ink">{PAYMENT_LABEL[order.payment_status]}</dd>
         </div>
         <div>
           <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-sub">Shipping</dt>
-          <dd className="text-ink">{order.shipping_status}</dd>
+          <dd className="text-ink">{SHIPPING_LABEL[order.shipping_status]}</dd>
         </div>
         {order.invoice_number && (
           <div>
@@ -59,15 +60,17 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
         )}
       </dl>
 
+      {order.cancelled_at ? <p className="mt-6 text-sm text-ink">This order was cancelled on {formatDay(order.cancelled_at)}. Contact us if you have a question about it.</p> : (
       <div className="mt-8 border-t border-line pt-6">
         <h2 className="font-display text-lg text-ink">Shipping details</h2>
         <p className="mt-1 text-sm text-sub">
           Tell us where and to whom this unit should ship. Identity verification for customs is handled separately by our team.
         </p>
-        <OrderFulfillmentForm orderId={order.id} />
+        <OrderFulfillmentForm orderId={order.id} details={order.fulfillment_details} />
       </div>
+      )}
 
-      {order.quote_request_id && (
+      {order.quote_request_id && order.shipping_status === 'delivered' && (
         <div className="mt-8 border-t border-line pt-6">
           <Link href={`/account/reviews/new?quote_request_id=${order.quote_request_id}`} className="text-sm font-medium text-ink underline-offset-4 hover:underline">
             Leave a review for this purchase →

@@ -1,7 +1,7 @@
 # app/Models/orders.py
 # orders — converted quote/sourcing request (databaseschema.md §3).
 from sqlalchemy import (
-    Column, BigInteger, Text, Numeric, TIMESTAMP, ForeignKey, CheckConstraint, Index, func,
+    Column, BigInteger, Text, Numeric, TIMESTAMP, ForeignKey, CheckConstraint, Index, func, text,
 )
 from sqlalchemy.dialects.postgresql import CITEXT
 from sqlalchemy.orm import relationship
@@ -28,6 +28,9 @@ class Order(Base):
     payment_status = Column(Text, nullable=False, server_default="pending_invoice")
     shipping_status = Column(Text, nullable=False, server_default="pending")
     shipping_status_updated_at = Column(TIMESTAMP(timezone=True))
+    cancelled_at = Column(TIMESTAMP(timezone=True))
+    cancelled_by = Column(BigInteger, ForeignKey("users.id", ondelete="SET NULL"))
+    cancel_reason = Column(Text)
     created_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
     updated_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
     deleted_at = Column(TIMESTAMP(timezone=True))
@@ -46,7 +49,7 @@ class Order(Base):
     __table_args__ = (
         CheckConstraint("incoterm IN ('FOB','CFR','CIF')", name="ck_orders_incoterm"),
         CheckConstraint(
-            "payment_status IN ('pending_invoice','invoiced','paid')", name="ck_orders_payment_status"
+            "payment_status IN ('pending_invoice','invoiced','deposit_paid','paid')", name="ck_orders_payment_status"
         ),
         CheckConstraint(
             "shipping_status IN "
@@ -64,11 +67,16 @@ class Order(Base):
         Index("idx_orders_unit", "unit_id"),
         Index(
             "uq_orders_quote_request", "quote_request_id", unique=True,
-            postgresql_where=quote_request_id.isnot(None),
+            postgresql_where=quote_request_id.isnot(None) & cancelled_at.is_(None),
         ),
         Index(
             "uq_orders_sourcing_request", "sourcing_request_id", unique=True,
-            postgresql_where=sourcing_request_id.isnot(None),
+            postgresql_where=sourcing_request_id.isnot(None) & cancelled_at.is_(None),
+        ),
+        # Two buyers can be asking for one unit, but only one of them can have paid for it.
+        Index(
+            "uq_orders_unit_paid", "unit_id", unique=True,
+            postgresql_where=text("payment_status IN ('deposit_paid','paid') AND cancelled_at IS NULL AND deleted_at IS NULL"),
         ),
         Index(
             "uq_orders_invoice_number", "invoice_number", unique=True,

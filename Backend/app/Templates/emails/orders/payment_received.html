@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-top:0;">We received your {{ "payment in full" if in_full else "deposit" }}</h2>
+<p>Hi {{ contact_name }}, thank you. {{ "We'll prepare your documents and keep you posted on shipping." if in_full else "The unit is now reserved for you." }}</p>
+<p><strong>{{ unit_name }}</strong><br>Invoice: {{ invoice_number }}</p>
+<p style="color:#666666;">Order: #{{ order_id }}</p>
+{% endblock %}

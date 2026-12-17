@@ -1,6 +1,10 @@
 // Mirrors the backend API shape exactly (app/Schemas/order.py) — snake_case, no case-mapping layer.
-export type PaymentStatus = string;
-export type ShippingStatus = string;
+import type { Incoterm } from './quote-requests';
+import type { UnitStatus } from './stock';
+
+export type PaymentStatus = 'pending_invoice' | 'invoiced' | 'deposit_paid' | 'paid';
+export type ShippingStatus = 'pending' | 'booked' | 'loaded' | 'departed' | 'arrived' | 'customs_clearance' | 'delivered';
+export type OrderView = 'open' | 'finished' | 'cancelled';
 
 export interface Order {
   id: number;
@@ -11,17 +15,31 @@ export interface Order {
   contact_name: string;
   contact_email: string;
   final_price_usd: number;
-  incoterm: string;
+  incoterm: Incoterm;
   destination_country: string;
+  destination_name?: string | null;
   invoice_number?: string | null;
   payment_status: PaymentStatus;
   shipping_status: ShippingStatus;
   shipping_status_updated_at?: string | null;
+  cancelled_at?: string | null;
   created_at: string;
   /** On the order itself, because a sold unit is no longer in the public catalog. */
   unit_make?: string | null;
   unit_model?: string | null;
   unit_year?: number | null;
+  /** Only when one order is read, not in lists. */
+  fulfillment_details?: OrderFulfillmentDetailResponse | null;
+}
+
+// StaffOrderResponse — staff only.
+export interface StaffOrder extends Order {
+  contact_whatsapp?: string | null;
+  unit_slug: string;
+  unit_status: UnitStatus;
+  cancel_reason?: string | null;
+  /** Another buyer has paid for this unit. */
+  unit_taken: boolean;
 }
 
 export interface OrderFulfillmentDetailInput {

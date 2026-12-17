@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getAccessToken } from '@/lib/session';
 import { submitFulfillmentDetailsServer } from '@/services/orders';
+import type { OrderFulfillmentDetailInput } from '@/types/orders';
 
 // Mirrors OrderFulfillmentDetailInput (app/Schemas/order.py) field-for-field. The identity
 // document isn't part of this input — the backend response exposes identity_document_url/
@@ -21,6 +22,7 @@ const Schema = z.object({
 export interface FulfillmentFormState {
   status: 'idle' | 'success' | 'error';
   message?: string;
+  values?: OrderFulfillmentDetailInput;
 }
 
 export async function submitFulfillmentDetails(
@@ -28,8 +30,9 @@ export async function submitFulfillmentDetails(
   _prev: FulfillmentFormState,
   formData: FormData,
 ): Promise<FulfillmentFormState> {
-  const parsed = Schema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { status: 'error', message: parsed.error.issues[0]?.message };
+  const entered = Object.fromEntries(Object.keys(Schema.shape).map((k) => [k, String(formData.get(k) ?? '').slice(0, 300)])) as unknown as OrderFulfillmentDetailInput;
+  const parsed = Schema.safeParse(entered);
+  if (!parsed.success) return { status: 'error', message: parsed.error.issues[0]?.message, values: entered };
 
   const token = await getAccessToken();
   if (!token) redirect('/login');
@@ -37,7 +40,7 @@ export async function submitFulfillmentDetails(
   try {
     await submitFulfillmentDetailsServer(orderId, parsed.data, token);
   } catch (error) {
-    return { status: 'error', message: error instanceof Error ? error.message : 'Could not save these details' };
+    return { status: 'error', message: error instanceof Error ? error.message : 'Could not save these details', values: entered };
   }
-  return { status: 'success', message: 'Shipping details saved.' };
+  return { status: 'success', message: 'Shipping details saved.', values: entered };
 }

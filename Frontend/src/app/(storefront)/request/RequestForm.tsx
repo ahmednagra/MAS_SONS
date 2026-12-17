@@ -14,6 +14,9 @@ export interface RequestPrefill {
   model?: string;
   destination?: string;
   unit?: string;
+  /** Set when `unit` is really on sale: the request is then a quote for it. */
+  unitId?: number;
+  unitTitle?: string;
 }
 
 export function RequestForm({ destinations, prefill }: { destinations: Destination[]; prefill: RequestPrefill }) {
@@ -37,15 +40,25 @@ export function RequestForm({ destinations, prefill }: { destinations: Destinati
     );
   }
 
-  const description = prefill.unit
-    ? `Quote for ${prefill.make ?? ''} ${prefill.model ?? ''} (stock ref ${prefill.unit}).`.replace(/\s+/g, ' ').trim()
-    : prefill.model ?? '';
+  const forUnit = prefill.unitId != null;
 
   return (
     <form action={action} className="grid gap-5 rounded-sm border border-line bg-surface p-6 sm:p-8">
       <input suppressHydrationWarning type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
+      {forUnit && (
+        <fieldset className="grid gap-4">
+          <legend className="mb-2 text-sm font-semibold text-ink">Your quote for</legend>
+          <input type="hidden" name="unit_id" value={prefill.unitId} />
+          <p className="text-lg font-semibold text-ink">{prefill.unitTitle}</p>
+          <label>
+            <span className={label}>Anything we should know? (optional)</span>
+            <textarea suppressHydrationWarning name="notes" maxLength={2000} rows={3} placeholder="Ask for more photos, a video, or anything else" className={field} />
+          </label>
+        </fieldset>
+      )}
+
+      {!forUnit && <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-2 text-sm font-semibold text-ink">What you&rsquo;re looking for</legend>
         <label>
           <span className={label}>Make</span>
@@ -66,7 +79,7 @@ export function RequestForm({ destinations, prefill }: { destinations: Destinati
             minLength={5}
             maxLength={2000}
             rows={4}
-            defaultValue={description}
+            defaultValue={prefill.model ?? ''}
             placeholder="e.g. HiAce Super GL, 2016 or newer, diesel, under 120,000 km, RHD"
             className={field}
           />
@@ -84,7 +97,7 @@ export function RequestForm({ destinations, prefill }: { destinations: Destinati
             <option value="3_plus_months">Later than 3 months</option>
           </select>
         </label>
-      </fieldset>
+      </fieldset>}
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-2 text-sm font-semibold text-ink">Where it ships</legend>
@@ -92,6 +105,7 @@ export function RequestForm({ destinations, prefill }: { destinations: Destinati
           <span className={label}>Destination port</span>
           <select suppressHydrationWarning
             name="destination_country"
+            required={forUnit}
             value={destination}
             onChange={(e) => {
               setChosen(e.target.value);
@@ -99,7 +113,7 @@ export function RequestForm({ destinations, prefill }: { destinations: Destinati
             }}
             className={field}
           >
-            <option value="">Not decided / not listed</option>
+            <option value="">{forUnit ? 'Choose a port' : 'Not decided / not listed'}</option>
             {destinations.map((d) => (
               <option key={d.country_code} value={d.country_code}>{d.primary_port}, {d.country_name}</option>
             ))}

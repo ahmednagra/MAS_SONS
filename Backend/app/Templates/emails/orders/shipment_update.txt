@@ -1,4 +1,7 @@
-Shipment update — order #{{ order_id }}
+Hi {{ contact_name }},
 
-Hi {{ contact_name }}, your order's shipping status is now: {{ shipping_status|replace("_", " ") }}
-Destination: {{ destination_country }}
+{{ unit_name }} to {{ destination }}: {{ shipping }}.
+
+Order: #{{ order_id }}
+
+M.A.S & SONS

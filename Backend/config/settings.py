@@ -75,6 +75,10 @@ class Settings(BaseSettings):
     EMAIL_PROVIDER: str = "console"
     EMAIL_FROM_ADDRESS: str = "no-reply@masandsons.example"
     EMAIL_FROM_NAME: str = "M.A.S & SONS"
+    # Where a buyer's answer goes. Without it, emails don't invite a reply, because the sender address is usually not read.
+    EMAIL_REPLY_TO: Optional[str] = None
+    # The website itself, for links in emails, e.g. https://example.com. Without it, emails carry no links.
+    SITE_URL: Optional[str] = None
     EMAIL_MAX_PER_RECIPIENT_PER_HOUR: int = 20
 
     SMTP_HOST: Optional[str] = None

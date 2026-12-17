@@ -6,9 +6,9 @@ import { getCurrentUser } from '@/lib/get-current-user';
 export const metadata: Metadata = { title: 'Your account — M.A.S & SONS' };
 
 const SECTIONS = [
-  { href: '/stock', title: 'Browse stock', text: 'Everything we have in Japan right now.' },
   { href: '/account/favorites', title: 'Favorites', text: 'Units you saved with the heart.' },
   { href: '/account/saved-searches', title: 'Saved searches', text: 'Run a search again with one click.' },
+  { href: '/account/quotes', title: 'Quotes', text: 'Prices you asked for, and our answers.' },
   { href: '/account/orders', title: 'Orders', text: 'Payment, shipping and documents for what you bought.' },
 ];
 

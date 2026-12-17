@@ -1,17 +1,24 @@
 # app/Schemas/order.py
 from datetime import datetime
-from typing import Optional
-from pydantic import BaseModel, ConfigDict
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+# In the order they happen.
+PaymentStatus = Literal["pending_invoice", "invoiced", "deposit_paid", "paid"]
+ShippingStatus = Literal["pending", "booked", "loaded", "departed", "arrived", "customs_clearance", "delivered"]
 
 
 class OrderFulfillmentDetailInput(BaseModel):
-    consignee_name: str
-    consignee_phone: str
-    shipping_address_line1: str
-    shipping_address_line2: Optional[str] = None
-    shipping_city: str
-    shipping_state_province: Optional[str] = None
-    shipping_postal_code: Optional[str] = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    consignee_name: str = Field(min_length=1, max_length=255)
+    consignee_phone: str = Field(min_length=1, max_length=50)
+    shipping_address_line1: str = Field(min_length=1, max_length=255)
+    shipping_address_line2: Optional[str] = Field(default=None, max_length=255)
+    shipping_city: str = Field(min_length=1, max_length=120)
+    shipping_state_province: Optional[str] = Field(default=None, max_length=120)
+    shipping_postal_code: Optional[str] = Field(default=None, max_length=32)
 
 
 class OrderFulfillmentDetailResponse(OrderFulfillmentDetailInput):
@@ -36,31 +43,54 @@ class OrderResponse(BaseModel):
     final_price_usd: float
     incoterm: str
     destination_country: str
+    destination_name: Optional[str] = None
     invoice_number: Optional[str] = None
     payment_status: str
     shipping_status: str
     shipping_status_updated_at: Optional[datetime] = None
+    cancelled_at: Optional[datetime] = None
     created_at: datetime
     unit_make: Optional[str] = None
     unit_model: Optional[str] = None
     unit_year: Optional[int] = None
+    # Filled in only when one order is read, not in lists.
+    fulfillment_details: Optional[OrderFulfillmentDetailResponse] = None
 
 
-class OrderShippingStatusUpdate(BaseModel):
-    shipping_status: str
+class StaffOrderResponse(OrderResponse):
+    contact_whatsapp: Optional[str] = None
+    unit_slug: str
+    unit_status: str
+    cancel_reason: Optional[str] = None
+    # Another buyer has paid for this unit.
+    unit_taken: bool = False
 
 
-class OrderPaymentStatusUpdate(BaseModel):
-    payment_status: str
-    invoice_number: Optional[str] = None
+class StaffOrderList(BaseModel):
+    items: List[StaffOrderResponse]
+    next_cursor: Optional[int] = None
+    counts: dict[str, int]
 
 
-class OrderCreateFromQuote(BaseModel):
+class _OrderChange(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class OrderShippingStatusUpdate(_OrderChange):
+    shipping_status: ShippingStatus
+    expected_status: ShippingStatus
+
+
+class OrderPaymentStatusUpdate(_OrderChange):
+    payment_status: PaymentStatus
+    expected_status: PaymentStatus
+    invoice_number: Optional[str] = Field(default=None, max_length=50)
+
+
+class OrderCancel(_OrderChange):
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class OrderCreateFromQuote(_OrderChange):
     quote_request_id: int
-    final_price_usd: float
-
-
-class OrderCreateFromSourcing(BaseModel):
-    sourcing_request_id: int
-    unit_id: int
-    final_price_usd: float
+    final_price_usd: float = Field(gt=0, le=10_000_000)

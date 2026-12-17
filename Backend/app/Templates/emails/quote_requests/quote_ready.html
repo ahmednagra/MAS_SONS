@@ -1,8 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
-<h2 style="margin-top:0;">Your quote is ready</h2>
-<p>Hi {{ contact_name }}, here is your delivered price for <strong>{{ unit_make }} {{ unit_model }} ({{ unit_year }})</strong>:</p>
-<p style="font-size:24px;font-weight:bold;">${{ "%.2f"|format(quoted_price_usd) }} USD ({{ incoterm }})</p>
-<p>Reply to this email or contact us to proceed with your order.</p>
-<p style="color:#888888;">Reference: #{{ quote_request_id }}</p>
+<h2 style="margin-top:0;">Your quote for the {{ unit_name }}</h2>
+<p>Hi {{ contact_name }}, here is your price, {{ incoterm }} to {{ destination }}.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px;">
+{% for name, amount in lines %}<tr><td style="padding:8px 0;border-bottom:1px solid #e5e5e5;">{{ name }}</td><td align="right" style="padding:8px 0;border-bottom:1px solid #e5e5e5;">${{ "{:,.2f}".format(amount) }}</td></tr>
+{% endfor %}<tr><td style="padding:12px 0;font-weight:bold;">Total ({{ incoterm }})</td><td align="right" style="padding:12px 0;font-size:20px;font-weight:bold;">${{ "{:,.2f}".format(total) }}</td></tr>
+</table>
+<p>Valid until <strong>{{ valid_until }}</strong>.</p>
+{% if message %}<p style="white-space:pre-line;">{{ message }}</p>{% endif %}
+<p>{% if can_reply %}To go ahead, reply to this email.{% else %}To go ahead, write to us through our website and mention reference #{{ quote_request_id }}.{% endif %} We'll send a pro-forma invoice. Don't pay anything before you have it.</p>
+{% if link %}<p><a href="{{ link }}" style="color:#b8431f;">See your quotes</a></p>{% endif %}
+<p style="color:#666666;">Reference: #{{ quote_request_id }}</p>
 {% endblock %}

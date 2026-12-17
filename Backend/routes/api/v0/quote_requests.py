@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.Controllers.QuoteRequestController import QuoteRequestController
 from app.Models import User
-from app.Schemas.quote_request import QuoteRequestCreate, QuoteRequestQuote, QuoteRequestResponse
-from app.Utils.Helpers import get_current_user, get_optional_user, require_staff
+from app.Schemas.quote_request import QuoteRequestCreate, QuoteRequestResponse
+from app.Utils.Helpers import get_current_user, get_optional_user
 from config.database import get_db
 
 router = APIRouter(prefix="/quote-requests", tags=["Quote Requests"])
@@ -32,11 +32,3 @@ def list_my_quote_requests(
 @router.get("/{id}", response_model=QuoteRequestResponse)
 def get_quote_request(id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return QuoteRequestController.get_by_id(id, current_user, db)
-
-
-@router.post("/{id}/quote", response_model=QuoteRequestResponse)
-def quote_request_price(
-    id: int, data: QuoteRequestQuote, background_tasks: BackgroundTasks,
-    staff: User = Depends(require_staff), db: Session = Depends(get_db),
-):
-    return QuoteRequestController.quote(id, data, staff, db, background_tasks)

@@ -109,8 +109,8 @@ export function Footer({ destinations = [] }: { destinations?: Destination[] }) 
           <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-1">
             <Link href="/privacy" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-ink hover:underline">Privacy</Link>
             <Link href="/terms" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-ink hover:underline">Terms</Link>
-            <span aria-hidden>·</span>
-            <Link href="/" className="text-ink" aria-current="page">English</Link>
+            <span aria-hidden className="inline-flex min-h-6 items-center">·</span>
+            <Link href="/" className="inline-flex min-h-6 items-center text-ink">English</Link>
             <Link href={SITE.jpSiteHref} hrefLang="ja" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-ink hover:underline">Japanese</Link>
           </nav>
         </div>

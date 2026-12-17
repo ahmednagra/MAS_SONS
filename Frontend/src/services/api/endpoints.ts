@@ -39,11 +39,19 @@ export const ENDPOINTS = {
   },
   SOURCING_REQUESTS: {
     CREATE: '/sourcing-requests',
+    ADMIN_LIST: '/admin/sourcing-requests',
+    ADMIN_DETAIL: (id: string) => `/admin/sourcing-requests/${id}`,
+    ADMIN_STATUS: (id: string) => `/admin/sourcing-requests/${id}/status`,
+    ADMIN_OFFER: (id: string) => `/admin/sourcing-requests/${id}/offers`,
   },
   QUOTE_REQUESTS: {
     CREATE: '/quote-requests',
     LIST: '/quote-requests',
     DETAIL: (id: string) => `/quote-requests/${id}`,
+    ADMIN_LIST: '/admin/quote-requests',
+    ADMIN_DETAIL: (id: string) => `/admin/quote-requests/${id}`,
+    ADMIN_SEND: (id: string) => `/admin/quote-requests/${id}/quote`,
+    ADMIN_CLOSED: (id: string) => `/admin/quote-requests/${id}/closed`,
   },
   // Identity always comes from the auth cookie server-side — never a client-supplied id in the URL.
   FAVORITES: {
@@ -61,6 +69,12 @@ export const ENDPOINTS = {
     LIST: '/orders',
     DETAIL: (id: string) => `/orders/${id}`,
     FULFILLMENT: (id: string) => `/orders/${id}/fulfillment-details`,
+    ADMIN_LIST: '/admin/orders',
+    ADMIN_CREATE: '/admin/orders/from-quote',
+    ADMIN_DETAIL: (id: string) => `/admin/orders/${id}`,
+    ADMIN_PAYMENT: (id: string) => `/admin/orders/${id}/payment-status`,
+    ADMIN_SHIPPING: (id: string) => `/admin/orders/${id}/shipping-status`,
+    ADMIN_CANCEL: (id: string) => `/admin/orders/${id}/cancel`,
   },
   NOTIFICATIONS: {
     LIST: '/notifications',

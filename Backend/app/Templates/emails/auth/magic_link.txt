@@ -1,0 +1,5 @@
+Use this link to sign in to M.A.S & SONS. It works once and expires soon.
+
+{{ link }}
+
+If you didn't ask for it, ignore this email.

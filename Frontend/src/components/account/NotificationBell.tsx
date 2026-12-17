@@ -1,6 +1,7 @@
 'use client';
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '@/hooks/queries';
 
 const noopSubscribe = () => () => {};
@@ -9,6 +10,7 @@ export function NotificationBell() {
   // Same hydration-safe guard as SavedSearchesList: the query's `enabled` depends on a
   // browser-only cookie, so its state differs between SSR and the first client render.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const { data } = useNotifications();
   const markRead = useMarkNotificationRead();
@@ -36,7 +38,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute left-0 z-20 mt-2 w-80 rounded-sm border border-line bg-surface p-2 shadow-lg sm:left-auto sm:right-0">
+        <div className="absolute right-0 z-20 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-sm border border-line bg-surface p-2 shadow-lg">
           <div className="flex items-center justify-between px-2 py-1.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-sub">Notifications</p>
             {!!data?.items.length && (
@@ -53,7 +55,14 @@ export function NotificationBell() {
                 <li key={n.id}>
                   <button
                     type="button"
-                    onClick={() => { if (n.status !== 'read') markRead.mutate(n.id); }}
+                    onClick={() => {
+                      if (n.status !== 'read') markRead.mutate(n.id);
+                      // Our own pages only.
+                      if (n.action_url && /^\/(admin|account|stock)\//.test(n.action_url)) {
+                        setOpen(false);
+                        router.push(n.action_url);
+                      }
+                    }}
                     className={`block w-full rounded-sm px-2 py-2 text-left text-sm hover:bg-paper ${n.status !== 'read' ? 'bg-paper/70' : ''}`}
                   >
                     <p className="font-medium text-ink">{n.title}</p>

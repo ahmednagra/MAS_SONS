@@ -1,6 +1,6 @@
 // Mirrors app/Schemas/sourcing_request.py — snake_case, no case-mapping layer.
 import type { AuctionGrade } from './stock';
-import type { Incoterm } from './quote-requests';
+import type { Incoterm, QuoteStatus } from './quote-requests';
 
 export type SourcingStatus = 'pending' | 'sourcing' | 'found' | 'closed';
 
@@ -25,4 +25,10 @@ export interface SourcingRequest extends CreateSourcingRequest {
   user_id?: number | null;
   status: SourcingStatus;
   created_at: string;
+}
+
+// StaffSourcingResponse — staff only.
+export interface StaffSourcingRequest extends SourcingRequest {
+  destination_name?: string | null;
+  offers: Array<{ quote_request_id: number; unit_name: string; status: QuoteStatus }>;
 }

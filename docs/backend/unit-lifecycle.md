@@ -16,6 +16,7 @@ The rules live in `Backend/app/Utils/Enums.py`.
 | unavailable | Withdrawn for now | No | available, draft, archived |
 | archived | Closed, kept for the record | No | final |
 
+A buyer's deposit moves a unit from available to reserved, and cancelling that order moves it back ([sales](sales.md)).
 Don't add a status without an ADR. Some moves need details filled in first; see [buying records](buying.md).
 
 ## Preparing a unit for buyers

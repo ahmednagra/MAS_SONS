@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-<h2 style="margin-top:0;">Thanks, {{ contact_name }} — we've received your quote request</h2>
-<p>We received your request for <strong>{{ unit_make }} {{ unit_model }} ({{ unit_year }})</strong>, shipping to <strong>{{ destination_country }}</strong> on {{ incoterm }} terms.</p>
-<p>Our team is preparing your delivered price and will follow up at this address shortly.</p>
-<p style="color:#888888;">Reference: #{{ quote_request_id }}</p>
+<h2 style="margin-top:0;">Thanks, {{ contact_name }}</h2>
+<p>We've received your quote request for the <strong>{{ unit_name }}</strong>.</p>
+<p>Destination: {{ destination }}<br>Price term: {{ incoterm }}</p>
+<p>We'll send your itemised price within one business day.</p>
+<p style="color:#666666;">Reference: #{{ quote_request_id }}</p>
 {% endblock %}

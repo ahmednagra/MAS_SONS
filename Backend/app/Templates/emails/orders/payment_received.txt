@@ -1,0 +1,8 @@
+Hi {{ contact_name }},
+
+We received your {{ "payment in full" if in_full else "deposit" }} for the {{ unit_name }}. {{ "We'll prepare your documents and keep you posted on shipping." if in_full else "The unit is now reserved for you." }}
+
+Invoice: {{ invoice_number }}
+Order: #{{ order_id }}
+
+M.A.S & SONS
