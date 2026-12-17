@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.Schemas.stock import (
     StockCountResponse, StockFacetsResponse, StockListResponse, StockSearchParams,
-    UnitInsightsResponse, UnitPriceUpdate, UnitResponse,
+    UnitInsightsResponse, UnitResponse,
 )
 from app.Services.StockService import StockService
 from app.Utils.Logger import logger
@@ -72,14 +72,4 @@ class StockController:
             raise
         except Exception as e:
             logger.error(f"Error in insights: {e}")
-            raise
-
-    @staticmethod
-    def update_price(id: int, data: UnitPriceUpdate, db: Session) -> UnitResponse:
-        try:
-            return StockService.update_price(id, data, db)
-        except HTTPException:
-            raise
-        except Exception as e:
-            logger.error(f"Error in update_price: {e}")
             raise

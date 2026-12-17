@@ -8,8 +8,8 @@ from app.Controllers.admin.AdminStockController import AdminStockController
 from app.Core.Storage.uploads import read_bounded
 from app.Models import User
 from app.Schemas.stock import (
-    AdminUnitResponse, StockListResponse, StockSearchParams, UnitImageResponse, UnitPriceUpdate, UnitResponse,
-    UnitStatusUpdate,
+    AdminUnitResponse, StaffStockListResponse, StaffUnitResponse, StockSearchParams, UnitDetailsUpdate,
+    UnitImageResponse, UnitStatusUpdate,
 )
 from app.Utils.Enums import UnitStatus
 from app.Utils.Helpers import require_staff
@@ -18,7 +18,7 @@ from config.database import get_db
 router = APIRouter(prefix="/admin/stock", tags=["Admin - Stock"])
 
 
-@router.get("", response_model=StockListResponse)
+@router.get("", response_model=StaffStockListResponse)
 def list_units(
     params: StockSearchParams = Depends(), status: Optional[list[UnitStatus]] = Query(default=None),
     staff: User = Depends(require_staff), db: Session = Depends(get_db),
@@ -40,11 +40,12 @@ def change_unit_status(
     return AdminStockController.change_status(id, data, staff, db)
 
 
-@router.patch("/{id}/price", response_model=UnitResponse)
-def update_unit_price(
-    id: int, data: UnitPriceUpdate, staff: User = Depends(require_staff), db: Session = Depends(get_db),
+@router.patch("/{id}", response_model=AdminUnitResponse)
+def update_unit_details(
+    id: int, data: UnitDetailsUpdate, staff: User = Depends(require_staff), db: Session = Depends(get_db),
 ):
-    return AdminStockController.update_price(id, data, staff, db)
+    """Change what the website says about a unit, price included. Only the fields sent are touched."""
+    return AdminStockController.update_details(id, data, staff, db)
 
 
 @router.post("/{id}/images", response_model=UnitImageResponse, status_code=status.HTTP_201_CREATED)
@@ -69,7 +70,7 @@ def remove_unit_photo(id: int, image_id: int, staff: User = Depends(require_staf
     AdminStockController.remove_photo(id, image_id, staff, db)
 
 
-@router.put("/{id}/auction-sheet", response_model=UnitResponse)
+@router.put("/{id}/auction-sheet", response_model=StaffUnitResponse)
 def set_unit_auction_sheet(
     id: int, file: UploadFile = File(...), staff: User = Depends(require_staff), db: Session = Depends(get_db),
 ):

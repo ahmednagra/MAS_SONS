@@ -1,7 +1,7 @@
 # app/Schemas/stock.py
 # Unit request/response schemas (databaseschema.md §2).
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -78,7 +78,26 @@ class UnitStatusChangeResponse(BaseModel):
     created_at: datetime
 
 
-class AdminUnitResponse(UnitResponse):
+class StaffUnitSummary(UnitSummaryResponse):
+    """A unit staff are still working on may not have all of its details yet."""
+    body_type: Optional[str] = None
+    year: Optional[int] = None
+    price_usd: Optional[float] = None
+    port: Optional[str] = None
+    auction_grade: Optional[str] = None
+
+
+class StaffUnitResponse(UnitResponse):
+    body_type: Optional[str] = None
+    year: Optional[int] = None
+    price_usd: Optional[float] = None
+    port: Optional[str] = None
+    auction_grade: Optional[str] = None
+    chassis_number: Optional[str] = None
+    description: Optional[str] = None
+
+
+class AdminUnitResponse(StaffUnitResponse):
     """What staff see: any status, where the unit may go next, and how it got here (newest first)."""
     next_statuses: List[UnitStatus] = []
     status_history: List[UnitStatusChangeResponse] = []
@@ -149,8 +168,32 @@ class StockCountResponse(BaseModel):
     count: int
 
 
-class UnitPriceUpdate(BaseModel):
-    price_usd: float
+class StaffStockListResponse(BaseModel):
+    items: List[StaffUnitSummary]
+    next_cursor: Optional[int] = None
+    total: Optional[int] = None
+
+
+class UnitDetailsUpdate(BaseModel):
+    """What the website shows about a unit. Only the fields sent are changed; blank text clears a field."""
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    category: Optional[Literal["vehicle", "equipment"]] = None
+    make: Optional[str] = Field(default=None, max_length=100)
+    model: Optional[str] = Field(default=None, max_length=200)
+    year: Optional[int] = Field(default=None, ge=1950, le=2100)
+    body_type: Optional[str] = Field(default=None, max_length=100)
+    chassis_number: Optional[str] = Field(default=None, max_length=100)
+    color: Optional[str] = Field(default=None, max_length=100)
+    mileage_km: Optional[int] = Field(default=None, ge=0, le=10_000_000)
+    operating_hours: Optional[int] = Field(default=None, ge=0, le=1_000_000)
+    auction_grade: Optional[Literal["5", "4.5", "4", "3.5", "3", "R", "RA"]] = None
+    steering_position: Optional[Literal["LHD", "RHD"]] = None
+    fuel_type: Optional[str] = Field(default=None, max_length=100)
+    transmission: Optional[str] = Field(default=None, max_length=100)
+    port: Optional[str] = Field(default=None, max_length=100)
+    price_usd: Optional[float] = Field(default=None, gt=0, lt=10_000_000_000)
+    description: Optional[str] = Field(default=None, max_length=5000)
 
 
 # ---- Detail-page insights (GET /stock/{slug}/insights) ------------------------- Everything the storefront's "market position" / shipping / equipment…

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAdminStockList } from '@/hooks/queries';
+import { formatUsd } from '@/lib/format';
 import { toQueryString } from '@/lib/query-string';
 import { UNIT_STATUSES, UNIT_STATUS_LABEL, isPublicStatus, isUnitStatus } from '@/lib/unit-status';
 import { Button, FormField, Select, Table, TableHead, TableHeaderCell, TableRow, TableCell } from '@/components/ui';
@@ -52,10 +53,10 @@ export function StockTable() {
               <TableRow key={unit.id}>
                 <TableCell>
                   <Link href={`/admin/stock/${unit.slug}`} className="font-medium text-ink hover:text-accent">
-                    {unit.year} {unit.make} {unit.model}
+                    {[unit.year, unit.make, unit.model].filter(Boolean).join(' ')}
                   </Link>
                 </TableCell>
-                <TableCell className="tabular-nums">${unit.price_usd.toLocaleString('en-US')}</TableCell>
+                <TableCell className="tabular-nums">{unit.price_usd == null ? '—' : formatUsd(unit.price_usd)}</TableCell>
                 <TableCell>{UNIT_STATUS_LABEL[unit.status]}</TableCell>
                 <TableCell className="text-sub">{isPublicStatus(unit.status) ? 'Visible' : 'Hidden'}</TableCell>
               </TableRow>

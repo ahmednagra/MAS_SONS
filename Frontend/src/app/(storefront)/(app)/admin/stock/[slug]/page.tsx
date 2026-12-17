@@ -2,10 +2,13 @@ import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { getAccessToken } from '@/lib/session';
 import { getAdminUnitBySlugServer } from '@/services/stock/stock.server';
-import { SpecGrid } from '@/components/stock/SpecGrid';
-import { InspectionSheet } from '@/components/stock/InspectionSheet';
+import { getCurrentUser } from '@/lib/get-current-user';
+import { isBuyingStaff } from '@/lib/buying';
+import { getTradeServer } from '@/services/buying';
+import { BuyingPanel } from '@/components/admin/BuyingPanel';
+import { CostsPanel } from '@/components/admin/CostsPanel';
+import { UnitDetailsForm } from '@/components/admin/UnitDetailsForm';
 import { UnitStatusPanel } from '@/components/admin/UnitStatusPanel';
-import { PriceForm } from '../PriceForm';
 
 // `params` is itself a request-time API under Cache Components, same as cookies() — it and the
 // fetch it drives stay out of the page's top level and behind Suspense
@@ -16,14 +19,15 @@ async function UnitContent({ params }: { params: Promise<{ slug: string }> }) {
   if (!token) redirect('/login');
   const unit = await getAdminUnitBySlugServer(slug, token);
   if (!unit) notFound();
+  const trade = isBuyingStaff(await getCurrentUser()) ? await getTradeServer(unit.id, token) : null;
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">{unit.year} {unit.make} {unit.model}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">{[unit.year, unit.make, unit.model].filter(Boolean).join(' ')}</h1>
       <UnitStatusPanel unit={unit} />
-      <SpecGrid unit={unit} />
-      <InspectionSheet unit={unit} />
-      <PriceForm unitId={unit.id} initialPrice={unit.price_usd} />
+      {trade && <BuyingPanel trade={trade} />}
+      {trade && <CostsPanel trade={trade} />}
+      <UnitDetailsForm unit={unit} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 # app/Services/StockService.py
 # Stock catalog business logic (databaseschema.md §2).
 from collections import Counter
-from typing import Optional, Sequence
+from typing import Optional, Sequence, Type
 
 from fastapi import HTTPException, status
 from sqlalchemy import and_, case, func, or_, select, tuple_
@@ -12,9 +12,10 @@ from app.Schemas.destination import DestinationResponse
 from app.Schemas.stock import (
     FacetCount, FeatureResponse, GradeCount, MarketPosition, PricePoint, StockCountResponse,
     StockFacetsResponse, StockListResponse, StockSearchParams, UnitImageResponse,
-    UnitInsightsResponse, UnitPriceUpdate, UnitResponse, UnitSummaryResponse,
+    UnitInsightsResponse, StaffStockListResponse, StaffUnitResponse, StaffUnitSummary, UnitResponse, UnitSummaryResponse,
 )
 from app.Utils.Enums import PUBLIC_UNIT_STATUSES, UnitStatus
+from app.Utils.Query import keyset_page
 
 # These lists feed the storefront's filter <select>s, so they must carry every distinct value in
 # stock — a make missing here is a make the buyer can never filter by. Distinct makes / body
@@ -96,14 +97,26 @@ class StockService:
         return conditions
 
     @staticmethod
-    def search(
-        params: StockSearchParams, db: Session, *, statuses: Optional[Sequence[UnitStatus]] = PUBLIC_UNIT_STATUSES,
-    ) -> StockListResponse:
-        """Public by default. Staff callers pass the statuses they want, or None for every one."""
-        # Every filter maps to an indexed units column (idx_units_status_category, idx_units_make_model, idx_units_grade, idx_units_price).
+    def search_for_staff(params: StockSearchParams, statuses: Optional[Sequence[UnitStatus]], db: Session) -> StaffStockListResponse:
+        """Every status, or the ones asked for. Newest first only: the other sorts need fields a new unit may lack."""
         stmt = select(Unit).where(Unit.deleted_at.is_(None), *StockService._filters(params).values())
-        if statuses is not None:
+        if statuses:
             stmt = stmt.where(Unit.status.in_(statuses))
+        total = None
+        if params.cursor is None:
+            total = int(db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one())
+        rows = db.execute(keyset_page(stmt, Unit.id, params.cursor, params.limit + 1)).scalars().all()
+        page = rows[: params.limit]
+        return StaffStockListResponse(
+            items=StockService._summaries_with_thumbnails(page, db, StaffUnitSummary),
+            next_cursor=page[-1].id if len(rows) > params.limit else None,
+            total=total,
+        )
+
+    @staticmethod
+    def search(params: StockSearchParams, db: Session) -> StockListResponse:
+        # Every filter maps to an indexed units column (idx_units_status_category, idx_units_make_model, idx_units_grade, idx_units_price).
+        stmt = select(Unit).where(*StockService._public(), *StockService._filters(params).values())
 
         # First page only: a bounded count so the client can say "1-24 of N".
         total = None
@@ -161,7 +174,9 @@ class StockService:
         return str(GRADE_RANK.get(unit.auction_grade, 0))
 
     @staticmethod
-    def _summaries_with_thumbnails(units: Sequence[Unit], db: Session) -> list[UnitSummaryResponse]:
+    def _summaries_with_thumbnails(
+        units: Sequence[Unit], db: Session, schema: Type[UnitSummaryResponse] = UnitSummaryResponse,
+    ) -> list[UnitSummaryResponse]:
         """One extra query for a whole page's thumbnails — never N+1."""
         thumbnails: dict[int, str] = {}
         unit_ids = [u.id for u in units]
@@ -176,7 +191,7 @@ class StockService:
 
         items = []
         for u in units:
-            summary = UnitSummaryResponse.model_validate(u)
+            summary = schema.model_validate(u)
             summary.thumbnail_url = thumbnails.get(u.id)
             items.append(summary)
         return items
@@ -279,9 +294,9 @@ class StockService:
         return StockService._to_response(StockService._load_detail(db, Unit.slug == slug, *StockService._public()))
 
     @staticmethod
-    def get_for_staff(db: Session, *condition) -> UnitResponse:
+    def get_for_staff(db: Session, *condition) -> StaffUnitResponse:
         """The same detail whatever the status. Staff callers only."""
-        return StockService._to_response(StockService._load_detail(db, *condition, Unit.deleted_at.is_(None)))
+        return StockService._to_response(StockService._load_detail(db, *condition, Unit.deleted_at.is_(None)), StaffUnitResponse)
 
     @staticmethod
     def _load_detail(db: Session, *conditions) -> Unit:
@@ -299,8 +314,8 @@ class StockService:
         return unit
 
     @staticmethod
-    def _to_response(unit: Unit) -> UnitResponse:
-        response = UnitResponse.model_validate(unit)
+    def _to_response(unit: Unit, schema: Type[UnitResponse] = UnitResponse) -> UnitResponse:
+        response = schema.model_validate(unit)
         # Pydantic doesn't validate on plain attribute assignment (validate_assignment is off by default) — model_validate() each raw ORM row explicitly, not…
         response.images = [
             UnitImageResponse.model_validate(img) for img in unit.images if img.deleted_at is None
@@ -396,13 +411,3 @@ class StockService:
             market=market, comparables=comparables, price_points=price_points,
             destinations=destinations, feature_catalog=feature_catalog,
         )
-
-    @staticmethod
-    def update_price(id: int, data: UnitPriceUpdate, db: Session) -> UnitResponse:
-        unit = db.get(Unit, id)
-        if unit is None or unit.deleted_at is not None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unit not found")
-        unit.price_usd = data.price_usd
-        db.commit()
-        db.refresh(unit)
-        return StockService.get_for_staff(db, Unit.id == id)

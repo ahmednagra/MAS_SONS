@@ -72,8 +72,15 @@ export interface UnitStatusChange {
   created_at: string;
 }
 
+/** What a unit may still lack before it is published. */
+type Unfinished = 'body_type' | 'year' | 'price_usd' | 'port' | 'auction_grade';
+type Nullable<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | null };
+
+// StaffUnitSummary — staff only.
+export type StaffUnitSummary = Nullable<UnitSummary, Unfinished>;
+
 // AdminUnitResponse — staff only.
-export interface AdminUnit extends Unit {
+export interface AdminUnit extends Nullable<Unit, Unfinished | 'chassis_number' | 'description'> {
   next_statuses: UnitStatus[];
   status_history: UnitStatusChange[];
 }
@@ -83,11 +90,6 @@ export interface UnitStatusUpdate {
   /** The status on screen when the change was made; the API answers 409 if it has moved on. */
   expected_status: UnitStatus;
   note?: string;
-}
-
-// UnitPriceUpdate (app/Schemas/stock.py) — the only field PATCH /admin/stock/{id}/price accepts.
-export interface UnitPriceUpdate {
-  price_usd: number;
 }
 
 export interface StockSearchParams {
@@ -114,6 +116,12 @@ export interface StockSearchParams {
 
 export interface AdminStockSearchParams extends StockSearchParams {
   status?: UnitStatus;
+}
+
+export interface StaffStockListResponse {
+  items: StaffUnitSummary[];
+  next_cursor?: number | null;
+  total?: number | null;
 }
 
 export interface StockListResponse {

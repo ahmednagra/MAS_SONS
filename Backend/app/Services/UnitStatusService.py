@@ -6,8 +6,10 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.Models import Unit, UnitStatusHistory, User
 from app.Schemas.stock import AdminUnitResponse, UnitStatusChangeResponse, UnitStatusUpdate
+from app.Services.BuyingService import BuyingService
 from app.Services.StockService import StockService
-from app.Utils.Enums import UNIT_STATUS_TRANSITIONS, UnitStatus
+from app.Services.UnitDetailsService import UnitDetailsService, lock_unit
+from app.Utils.Enums import PUBLIC_UNIT_STATUSES, UNIT_STATUS_TRANSITIONS, UnitStatus
 
 HISTORY_LIMIT = 100
 
@@ -16,12 +18,7 @@ class UnitStatusService:
     @staticmethod
     def change(unit_id: int, data: UnitStatusUpdate, staff: User, db: Session) -> None:
         """Apply one allowed move. The caller commits, so the move, its history and the audit row land together."""
-        # Row lock: two staff acting at once are handled one after the other, and the second sees the first's result.
-        unit = db.execute(
-            select(Unit).where(Unit.id == unit_id, Unit.deleted_at.is_(None)).with_for_update()
-        ).scalar_one_or_none()
-        if unit is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unit not found")
+        unit = lock_unit(unit_id, db)
         current = UnitStatus(unit.status)
         if current != data.expected_status:
             raise HTTPException(
@@ -32,10 +29,13 @@ class UnitStatusService:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT, detail=f"A unit cannot go from {current} to {data.status}."
             )
+        note = (data.note or "").strip() or None
+        if data.status in PUBLIC_UNIT_STATUSES:
+            UnitDetailsService.require_publishable(unit)
+        BuyingService.before_move(unit, data.status, note, staff, db)
         unit.status = data.status
         db.add(UnitStatusHistory(
-            unit_id=unit.id, from_status=current, to_status=data.status,
-            note=(data.note or "").strip() or None, changed_by=staff.id,
+            unit_id=unit.id, from_status=current, to_status=data.status, note=note, changed_by=staff.id,
         ))
 
     @staticmethod

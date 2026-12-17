@@ -63,6 +63,20 @@ def require_staff(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
 
+BUYING_ROLES = ("admin", "stock_manager")
+
+
+def is_buying_staff(user: User) -> bool:
+    return user.user_type == "staff" and user.staff_role in BUYING_ROLES
+
+
+def require_buying_staff(staff: User = Depends(require_staff)) -> User:
+    """For sellers' personal data, yen prices and the dealer ledger. Sales staff are kept out."""
+    if not is_buying_staff(staff):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only buying staff can see or change this")
+    return staff
+
+
 def client_ip(request: Request | WebSocket) -> Optional[str]:
     """Read from the trusted end of the proxy chain — the first entry of X-Forwarded-For is whatever the caller decided to write there, not evidence."""
     forwarded = request.headers.get("X-Forwarded-For")

@@ -6,10 +6,11 @@ from typing import Optional
 
 from app.Models import Unit, User
 from app.Schemas.stock import (
-    AdminUnitResponse, StockListResponse, StockSearchParams, UnitImageResponse, UnitPriceUpdate, UnitResponse,
-    UnitStatusUpdate,
+    AdminUnitResponse, StaffStockListResponse, StaffUnitResponse, StockSearchParams, UnitDetailsUpdate,
+    UnitImageResponse, UnitStatusUpdate,
 )
 from app.Services.StockService import StockService
+from app.Services.UnitDetailsService import UnitDetailsService
 from app.Services.UnitStatusService import UnitStatusService
 from app.Services.UploadService import UploadService
 from app.Utils import Audit
@@ -19,9 +20,9 @@ from app.Utils.Logger import logger
 
 class AdminStockController:
     @staticmethod
-    def search(params: StockSearchParams, statuses: Optional[list[UnitStatus]], db: Session) -> StockListResponse:
+    def search(params: StockSearchParams, statuses: Optional[list[UnitStatus]], db: Session) -> StaffStockListResponse:
         try:
-            return StockService.search(params, db, statuses=statuses or None)
+            return StockService.search_for_staff(params, statuses, db)
         except HTTPException:
             raise
         except Exception as e:
@@ -57,19 +58,22 @@ class AdminStockController:
             raise
 
     @staticmethod
-    def update_price(id: int, data: UnitPriceUpdate, staff: User, db: Session) -> UnitResponse:
+    def update_details(id: int, data: UnitDetailsUpdate, staff: User, db: Session) -> AdminUnitResponse:
         try:
-            response = StockService.update_price(id, data, db)
-            Audit.record(
-                db, entity_type="unit", entity_id=response.id, action="update",
-                actor_type="staff", actor_user_id=staff.id, changed_fields={"price_usd": data.price_usd},
-            )
+            changed = UnitDetailsService.update(id, data, db)
+            if changed:
+                Audit.record(
+                    db, entity_type="unit", entity_id=id, action="update", actor_type="staff",
+                    actor_user_id=staff.id, changed_fields=changed,
+                )
             db.commit()
-            return response
+            return UnitStatusService.admin_detail(db, Unit.id == id)
         except HTTPException:
+            db.rollback()
             raise
         except Exception as e:
-            logger.error(f"Error in update_price: {e}")
+            db.rollback()
+            logger.error(f"Error in update_details: {e}")
             raise
 
     @staticmethod
@@ -115,7 +119,7 @@ class AdminStockController:
             raise
 
     @staticmethod
-    def set_auction_sheet(id: int, *, content: bytes, content_type: Optional[str], staff: User, db: Session) -> UnitResponse:
+    def set_auction_sheet(id: int, *, content: bytes, content_type: Optional[str], staff: User, db: Session) -> StaffUnitResponse:
         try:
             url = UploadService.attach_unit_auction_sheet(id, content=content, content_type=content_type, db=db)
             Audit.record(

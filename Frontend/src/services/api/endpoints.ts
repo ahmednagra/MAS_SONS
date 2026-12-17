@@ -12,7 +12,17 @@ export const ENDPOINTS = {
     ADMIN_LIST: '/admin/stock',
     ADMIN_BY_SLUG: (slug: string) => `/admin/stock/${slug}`,
     ADMIN_UPDATE_STATUS: (id: string) => `/admin/stock/${id}/status`,
-    ADMIN_UPDATE_PRICE: (id: string) => `/admin/stock/${id}/price`,
+    ADMIN_UPDATE_DETAILS: (id: string) => `/admin/stock/${id}`,
+  },
+  // Sellers' personal data, yen prices and the dealer ledger: buying staff only (ADD_UNIT: any staff).
+  BUYING: {
+    ADD_UNIT: '/admin/stock',
+    TRADE: (unitId: string) => `/admin/stock/${unitId}/buying`,
+    COSTS: (unitId: string) => `/admin/stock/${unitId}/costs`,
+    COST: (unitId: string, costId: string) => `/admin/stock/${unitId}/costs/${costId}`,
+    LEDGER: '/admin/ledger',
+    LEDGER_EXPORT: '/admin/ledger/export',
+    LEDGER_CORRECT: (id: string) => `/admin/ledger/${id}/corrections`,
   },
   SOURCING_REQUESTS: {
     CREATE: '/sourcing-requests',

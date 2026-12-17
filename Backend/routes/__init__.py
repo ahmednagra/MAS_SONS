@@ -6,7 +6,7 @@ from routes.api.v0 import (
     quote_requests, reviews, saved_searches, sourcing_requests, stock, uploads, websocket,
 )
 from routes.api.v0.admin import (
-    buyback_leads as admin_buyback_leads, destinations as admin_destinations,
+    buyback_leads as admin_buyback_leads, buying as admin_buying, destinations as admin_destinations,
     logs as admin_logs, orders as admin_orders, reviews as admin_reviews, stock as admin_stock,
 )
 from routes.api.v0.internal import jobs as internal_jobs
@@ -26,7 +26,7 @@ def setup_api_routes(app):
         app.include_router(router, prefix=settings.API_V0_STR)
 
     for router in (
-        admin_stock.router, admin_orders.router, admin_reviews.router,
+        admin_buying.router, admin_stock.router, admin_orders.router, admin_reviews.router,
         admin_buyback_leads.router, admin_destinations.router, admin_logs.router,
     ):
         app.include_router(router, prefix=settings.API_V0_STR)

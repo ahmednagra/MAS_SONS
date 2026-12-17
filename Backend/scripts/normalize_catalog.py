@@ -25,7 +25,7 @@ def run(dry_run: bool) -> int:
         rows = db.execute(select(Unit).where(Unit.deleted_at.is_(None))).scalars().all()
         changes = 0
         for u in rows:
-            make, body = normalize_make(u.make), normalize_body_type(u.body_type)
+            make, body = normalize_make(u.make), normalize_body_type(u.body_type) if u.body_type else None
             if make != u.make or body != u.body_type:
                 print(f"#{u.id} {u.slug}: make {u.make!r} -> {make!r}, body_type {u.body_type!r} -> {body!r}")
                 u.make, u.body_type = make, body

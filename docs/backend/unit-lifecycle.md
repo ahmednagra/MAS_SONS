@@ -16,7 +16,7 @@ The rules live in `Backend/app/Utils/Enums.py`.
 | unavailable | Withdrawn for now | No | available, draft, archived |
 | archived | Closed, kept for the record | No | final |
 
-Don't add a status without an ADR.
+Don't add a status without an ADR. Some moves need details filled in first; see [buying records](buying.md).
 
 ## Rules for code
 

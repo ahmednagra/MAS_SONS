@@ -1,5 +1,7 @@
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import { isBuyingStaff } from '@/lib/buying';
 import { getCurrentUser } from '@/lib/get-current-user';
 
 // Reads the session cookie, so it stays out of the layout's top level and behind
@@ -9,7 +11,19 @@ import { getCurrentUser } from '@/lib/get-current-user';
 async function StaffGate({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user || user.user_type !== 'staff') redirect('/login');
-  return <>{children}</>;
+  const links = [
+    { href: '/admin/stock', label: 'Stock' },
+    { href: '/admin/stock/new', label: 'Add a unit' },
+    ...(isBuyingStaff(user) ? [{ href: '/admin/ledger', label: 'Dealer ledger' }] : []),
+  ];
+  return (
+    <>
+      <nav aria-label="Staff" className="mb-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-line pb-3 text-sm font-medium print:hidden">
+        {links.map((l) => <Link key={l.href} href={l.href} className="text-ink hover:text-accent">{l.label}</Link>)}
+      </nav>
+      {children}
+    </>
+  );
 }
 
 function AdminSkeleton() {
