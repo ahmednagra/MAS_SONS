@@ -1,5 +1,5 @@
 [Unit]
-Description=M.A.S & SONS FastAPI backend (mas-sons.step-now.de)
+Description=M.A.S & SONS FastAPI backend (mas-sons.weberslink.org)
 After=network.target postgresql.service
 Wants=postgresql.service
 

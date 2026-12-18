@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# M.A.S & SONS — one-click deploy to https://mas-sons.step-now.de (the step-now.de VPS).
+# M.A.S & SONS — one-click deploy to https://mas-sons.weberslink.org (the step-now.de VPS).
 #
 #   bash /srv/mas_sons/scripts/deploy.sh
 #
@@ -28,7 +28,7 @@ set -Eeuo pipefail
 RUNNING_SHA=""
 [ -f "$0" ] && RUNNING_SHA=$(sha256sum "$0" | cut -d' ' -f1)
 
-DOMAIN="mas-sons.step-now.de"
+DOMAIN="mas-sons.weberslink.org"
 APP_DIR="/srv/mas_sons"
 LEGACY_APP_DIR="/root/mas_sons"   # where earlier versions of this script kept the checkout
 APP_USER="mas"                    # system account the services run as (no login, no sudo)
@@ -187,8 +187,8 @@ if [ ! -s "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
   dns_ip=$(getent ahostsv4 "$DOMAIN" | awk 'NR==1{print $1}' || true)
   if [ -z "$dns_ip" ] || ! grep -Fqw -- "$dns_ip" <<<"$server_ips"; then
     die "DNS: $DOMAIN resolves to '${dns_ip:-nothing}', not this server ($server_ips).
-       Add an A record  mas-sons  →  $(awk '{print $1}' <<<"$server_ips")  where step-now.de's DNS is
-       managed (Google Cloud DNS), wait a few minutes, re-run."
+       Add an A record  mas-sons  →  $(awk '{print $1}' <<<"$server_ips")  in weberslink.org's DNS zone
+       (Hostinger → Domains → DNS), wait a few minutes, re-run."
   fi
   info "no certificate yet — serving the ACME challenge over HTTP and requesting one"
   cat > "$NGINX_SITE" <<EOF

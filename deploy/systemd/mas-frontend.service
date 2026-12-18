@@ -1,5 +1,5 @@
 [Unit]
-Description=M.A.S & SONS Next.js frontend (mas-sons.step-now.de)
+Description=M.A.S & SONS Next.js frontend (mas-sons.weberslink.org)
 After=network.target mas-backend.service
 Wants=mas-backend.service
 

@@ -1,4 +1,4 @@
-# Deploy — mas-sons.step-now.de (client preview)
+# Deploy — mas-sons.weberslink.org (client preview)
 
 Runs on the step-now.de VPS next to StepNow, fully separate: own ports (backend `127.0.0.1:8100`,
 frontend `127.0.0.1:3100`), own PostgreSQL role + database (`mas_sons`), own systemd units, own nginx
@@ -23,11 +23,15 @@ before it holds real stock or customer requests.
 
 ## One-time prerequisite (DNS)
 
-step-now.de's DNS is hosted at **Google Cloud DNS**, not Hostinger. Add:
+The site lives at **mas-sons.weberslink.org**. weberslink.org's DNS is in a separate Hostinger
+account (Domains → DNS → weberslink.org), not the one that holds the VPS; only this record links them:
 
 | Type | Name | Value |
 |---|---|---|
-| A | `mas-sons` | `76.13.136.150` |
+| A | `mas-sons` | `76.13.136.150` (the step-now.de VPS) |
+
+Added 2026-12-19. Use a hyphen: Let's Encrypt refuses names with an underscore. Don't use hPanel's
+"Add subdomain" button — that creates a site on weberslink.org's web hosting, not a DNS record.
 
 ## Deploy
 
@@ -91,8 +95,8 @@ systemctl restart mas-backend mas-frontend                               # resta
 
 ```bash
 systemctl disable --now mas-frontend mas-backend mas-maintenance.timer
-rm -f /etc/systemd/system/mas-*.{service,timer} /etc/nginx/sites-enabled/mas-sons.step-now.de && systemctl reload nginx
+rm -f /etc/systemd/system/mas-*.{service,timer} /etc/nginx/sites-enabled/mas-sons.weberslink.org && systemctl reload nginx
 runuser -u postgres -- psql -c 'DROP DATABASE mas_sons;' -c 'DROP ROLE mas_sons;'
-certbot delete --cert-name mas-sons.step-now.de
+certbot delete --cert-name mas-sons.weberslink.org
 rm -rf /srv/mas_sons /etc/mas-sons && userdel mas
 ```
