@@ -6,6 +6,7 @@ import { UtilityBar } from '@/components/layout/UtilityBar';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppFab } from '@/components/layout/WhatsAppFab';
+import { ThemeScript } from '@/components/layout/ThemeToggle';
 import { listDestinationsServer } from '@/services/destinations';
 import '../globals.css';
 
@@ -53,7 +54,11 @@ async function getDestinations() {
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
   const destinations = await getDestinations();
   return (
-    <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexCondensed.variable} ${ibmPlexMono.variable}`}>
+    // suppressHydrationWarning: ThemeScript may set data-theme on <html> before React hydrates.
+    <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexCondensed.variable} ${ibmPlexMono.variable}`} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body className="font-sans">
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-ink focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-paper">Skip to content</a>
         <QueryProvider>

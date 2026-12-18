@@ -4,6 +4,7 @@ import { Brand } from '@/components/layout/Brand';
 import { DesktopNav, MobileMenu, type NavItem } from '@/components/layout/PrimaryNav';
 import { SITE, telHref } from '@/config/site';
 import { getCurrentUser } from '@/lib/get-current-user';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
 const NAV: NavItem[] = [
   { label: 'Vehicles', href: '/vehicles' },
@@ -44,6 +45,7 @@ export function Header() {
           </Suspense>
         </nav>
         <div className="ml-auto flex items-center gap-3 sm:gap-4">
+          <ThemeToggle />
           {SITE.phone && (
             <a href={telHref(SITE.phone)} className="hidden whitespace-nowrap text-sm font-semibold text-ink xl:inline">
               {SITE.phone}

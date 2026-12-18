@@ -19,8 +19,14 @@
   font-weight: 600;
 }
 
+/* Native controls (scrollbars, date pickers, autofill) follow the same theme as the page. */
+:root {
+  color-scheme: light;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --color-ink: #e9edf2;
     --color-paper: #14171c;
     --color-surface: #1b1f26;
@@ -32,6 +38,7 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --color-ink: #e9edf2;
   --color-paper: #14171c;
   --color-surface: #1b1f26;

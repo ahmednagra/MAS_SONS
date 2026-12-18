@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { BrandMark } from '@/components/layout/Brand';
 import { SITE_JA } from '@/config/site';
+import { ThemeScript, ThemeToggle } from '@/components/layout/ThemeToggle';
 import '../globals.css';
 
 // The storefront's webfonts hold no Japanese. Every device already has a good Japanese face, and using it saves megabytes.
@@ -9,7 +10,11 @@ const FONT = { '--font-sans': '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "No
 
 export default function JpLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" style={FONT}>
+    // suppressHydrationWarning: ThemeScript may set data-theme on <html> before React hydrates.
+    <html lang="ja" style={FONT} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body className="font-sans">
         <header className="border-b border-line bg-surface">
           <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 px-4 py-3">
@@ -17,7 +22,10 @@ export default function JpLayout({ children }: { children: React.ReactNode }) {
               <BrandMark size={34} />
               <span className="text-[15px] font-bold leading-tight">{SITE_JA.legalName}</span>
             </Link>
-            <Link href="/" lang="en" className="text-sm font-medium text-sub underline-offset-4 hover:text-ink hover:underline">English</Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle labels={{ toDark: 'ダークモードに切り替え', toLight: 'ライトモードに切り替え' }} />
+              <Link href="/" lang="en" className="text-sm font-medium text-sub underline-offset-4 hover:text-ink hover:underline">English</Link>
+            </div>
           </div>
         </header>
         {children}
