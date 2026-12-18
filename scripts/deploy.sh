@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # M.A.S & SONS — one-click deploy to https://mas-sons.weberslink.org (the step-now.de VPS).
 #
-#   bash /srv/mas_sons/scripts/deploy.sh
-#
-# Brand-new server (nothing cloned yet) — fetch this one file and run it; it clones the repo itself:
+# Always start from the latest copy on GitHub (also works on a brand-new server; it clones the repo):
 #   curl -fsSL https://raw.githubusercontent.com/ahmednagra/MAS_SONS/main/scripts/deploy.sh -o /root/mas-deploy.sh
 #   bash /root/mas-deploy.sh
-# Whichever copy you start, after the clone/pull the run always continues with the repo's own
-# scripts/deploy.sh at origin/main — a stale copy can never deploy with outdated steps.
+# After the pull (step 5) the run continues with the repo's own scripts/deploy.sh at origin/main.
+# Steps 1–4 run from whichever copy was started, so /srv/mas_sons/scripts/deploy.sh — the version
+# from the previous deploy — can run outdated early steps. See docs/deployment.md.
 #
 # Flow: preflight → TLS/DNS → stop frontend + backend → git pull → env files → database
 #       (create role/db if missing) → backend deps → migrations → seeders/dictionaries →
@@ -60,7 +59,7 @@ on_error() {
   echo >&2
   echo "!! DEPLOY FAILED during: $STEP (line $line, exit $code)" >&2
   [ "$SERVICES_STOPPED" = "1" ] && echo "!! The demo is DOWN until the next successful deploy. step-now.de is not affected." >&2
-  echo "!! Fix the cause above, then re-run: bash $APP_DIR/scripts/deploy.sh   (log: $LOG)" >&2
+  echo "!! Fix the cause above, then re-run the latest script (docs/deployment.md, Deploying). Log: $LOG" >&2
   exit "$code"
 }
 trap 'on_error $LINENO' ERR

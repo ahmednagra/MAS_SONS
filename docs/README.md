@@ -30,6 +30,6 @@ A change of direction gets a new ADR that names the one it replaces. Don't edit 
 - [Database migrations](backend/migrations.md) — how to change the schema
 - [Database schema](backend/databaseschema.md), [directory structure](backend/directorystructure.md), [coding conventions](backend/codingconventions.md) — Backend
 - [Shared infrastructure](backend/sharedinfrastructure.md), [email](backend/emailsubsystem.md), [notifications](backend/notificationssubsystem.md), [WebSocket](backend/websocketsubsystem.md) — Backend subsystems
-- [Deployment](../deploy/README.md)
+- [Deployment](deployment.md) — the server, DNS, deploying, logins, and keeping StepNow unaffected
 
 `backend/data for seeders/` holds the raw listings the demo catalog was made from.
