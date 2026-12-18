@@ -40,7 +40,7 @@ BACKEND_PORT=8100
 FRONTEND_PORT=3100
 CONF_DIR="/etc/mas-sons"
 DEPLOY_ENV="$CONF_DIR/deploy.env"
-HTPASSWD="/etc/nginx/mas-sons.htpasswd"
+OLD_HTPASSWD="/etc/nginx/mas-sons.htpasswd"   # from when the site had a password; removed
 NGINX_SITE="/etc/nginx/sites-available/$DOMAIN"
 NGINX_LINK="/etc/nginx/sites-enabled/$DOMAIN"
 WEBROOT="/var/www/certbot"
@@ -153,15 +153,12 @@ info "swap $(swapon --show=SIZE --noheadings | head -n1 | tr -d ' '), ${free_mb}
 
 # ─────────────────────────────────────────────────────────────────────────────────────────────
 step "2/12 Deploy config ($DEPLOY_ENV)"
-# Server-only settings that must survive git resets: preview password, demo admin, certbot email.
+# Server-only settings that must survive git resets: demo admin, certbot email.
 mkdir -p "$CONF_DIR" && chmod 700 "$CONF_DIR"
 if [ ! -f "$DEPLOY_ENV" ]; then
   umask 077
   cat > "$DEPLOY_ENV" <<EOF
 # M.A.S & SONS deploy settings — generated $(date -Is). Root-only. Edit, then re-run deploy.sh.
-# Browser password prompt for the whole site (HTTP basic auth):
-BASIC_AUTH_USER=client
-BASIC_AUTH_PASSWORD=$(gen_secret 9)
 # Staff admin account inside the app (/login → /admin). Created once; never reset by later deploys.
 DEMO_ADMIN_EMAIL=admin@$DOMAIN
 DEMO_ADMIN_PASSWORD=$(gen_secret 9)
@@ -170,14 +167,11 @@ CERTBOT_EMAIL=
 EOF
   umask 022
   FIRST_RUN_SECRETS=1
-  info "created with generated passwords (shown once at the end)"
+  info "created with a generated admin password (shown once at the end)"
 fi
-BASIC_AUTH_USER=$(env_get BASIC_AUTH_USER "$DEPLOY_ENV")
-BASIC_AUTH_PASSWORD=$(env_get BASIC_AUTH_PASSWORD "$DEPLOY_ENV")
 DEMO_ADMIN_EMAIL=$(env_get DEMO_ADMIN_EMAIL "$DEPLOY_ENV")
 DEMO_ADMIN_PASSWORD=$(env_get DEMO_ADMIN_PASSWORD "$DEPLOY_ENV")
 CERTBOT_EMAIL=$(env_get CERTBOT_EMAIL "$DEPLOY_ENV")
-[ -n "$BASIC_AUTH_USER" ] && [ -n "$BASIC_AUTH_PASSWORD" ] || die "BASIC_AUTH_USER / BASIC_AUTH_PASSWORD empty in $DEPLOY_ENV"
 
 # ─────────────────────────────────────────────────────────────────────────────────────────────
 step "3/12 DNS + TLS certificate for $DOMAIN"
@@ -386,12 +380,9 @@ wait_http "http://127.0.0.1:$FRONTEND_PORT/" 60 "200|307|308" \
 SERVICES_STOPPED=0
 
 # ─────────────────────────────────────────────────────────────────────────────────────────────
-# 7. nginx (password + vhost), then smoke test from outside
+# 7. nginx vhost, then smoke test from outside
 # ─────────────────────────────────────────────────────────────────────────────────────────────
-step "11/12 nginx: password file + vhost"
-hash=$(printf '%s' "$BASIC_AUTH_PASSWORD" | openssl passwd -apr1 -stdin)
-printf '%s:%s\n' "$BASIC_AUTH_USER" "$hash" > "$HTPASSWD.tmp"
-chown root:www-data "$HTPASSWD.tmp" && chmod 640 "$HTPASSWD.tmp" && mv "$HTPASSWD.tmp" "$HTPASSWD"
+step "11/12 nginx vhost"
 prev=""
 [ -f "$NGINX_SITE" ] && prev=$(mktemp) && cp "$NGINX_SITE" "$prev"
 cp "$APP_DIR/deploy/nginx/$DOMAIN.conf" "$NGINX_SITE"
@@ -403,6 +394,8 @@ if ! nginx -t 2>&1; then
 fi
 systemctl reload nginx
 [ -n "$prev" ] && rm -f "$prev"
+# The site is open now; the vhost no longer reads the old password file.
+rm -f "$OLD_HTPASSWD"
 
 step "12/12 Smoke test"
 fail=0
@@ -412,9 +405,8 @@ check() {
   for i in 1 2 3; do got=$(http_code "$@"); [[ "$got" =~ ^($want)$ ]] && break; sleep 2; done
   if [[ "$got" =~ ^($want)$ ]]; then info "ok   $got  ${*: -1}"; else info "FAIL $got (want $want)  ${*: -1}"; fail=1; fi
 }
-check "401"         "https://$DOMAIN/"
-check "200|307|308" -u "$BASIC_AUTH_USER:$BASIC_AUTH_PASSWORD" "https://$DOMAIN/"
-check "200|307|308" -u "$BASIC_AUTH_USER:$BASIC_AUTH_PASSWORD" "https://$DOMAIN/stock"
+check "200|307|308" "https://$DOMAIN/"
+check "200|307|308" "https://$DOMAIN/stock"
 check "200"         "https://$DOMAIN/robots.txt"
 nb=$(http_code "https://step-now.de/")
 [ "$nb" = "200" ] && info "ok   200  https://step-now.de/ (neighbour untouched)" || info "WARN https://step-now.de/ answered HTTP $nb — check the step-now services (not caused by this deploy's ports/db)"
@@ -423,11 +415,8 @@ nb=$(http_code "https://step-now.de/")
 echo
 echo "################ deploy OK $(date -Is) ################"
 echo "  URL:            https://$DOMAIN"
-echo "  Site password:  user '$BASIC_AUTH_USER' (password in $DEPLOY_ENV)"
 echo "  Demo admin:     $DEMO_ADMIN_EMAIL at https://$DOMAIN/login (password in $DEPLOY_ENV)"
 if [ "$FIRST_RUN_SECRETS" = "1" ]; then
-  echo "  First run — generated credentials (also saved in $DEPLOY_ENV):"
-  echo "    site password: $BASIC_AUTH_PASSWORD"
-  echo "    admin password: $DEMO_ADMIN_PASSWORD"
+  echo "  First run — generated admin password (also saved in $DEPLOY_ENV): $DEMO_ADMIN_PASSWORD"
 fi
 echo "  Logs:           journalctl -u mas-backend -u mas-frontend -f"

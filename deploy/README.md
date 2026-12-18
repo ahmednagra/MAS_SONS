@@ -2,7 +2,7 @@
 
 Runs on the step-now.de VPS next to StepNow, fully separate: own ports (backend `127.0.0.1:8100`,
 frontend `127.0.0.1:3100`), own PostgreSQL role + database (`mas_sons`), own systemd units, own nginx
-vhost. The whole site is behind a browser password prompt and marked `noindex`.
+vhost. The site is open (no password) but still marked `noindex`, since it holds demo data.
 
 It also runs as its **own Linux account**, `mas` (no login, no sudo), from `/srv/mas_sons`:
 
@@ -55,8 +55,8 @@ Override the branch with `MAS_BRANCH=feature-x bash /srv/mas_sons/scripts/deploy
 1. **Preflight** — installs missing packages (git, nginx, certbot, python3-venv, postgresql), checks
    Python ≥ 3.11 and Node ≥ 20.9, creates the `mas` account if missing and checks it can run both
    (Node or Python installed under `/root` would fail here), adds 2 GB swap if none, checks free disk.
-2. **Deploy config** — `/etc/mas-sons/deploy.env` (root-only): site password, demo admin, certbot email.
-   Generated with random passwords on the first run; printed once at the end.
+2. **Deploy config** — `/etc/mas-sons/deploy.env` (root-only): demo admin, certbot email.
+   Generated with a random admin password on the first run; printed once at the end.
 3. **DNS + TLS** — verifies the A record points here, then gets a Let's Encrypt certificate (renewed
    automatically by certbot's timer through the port-80 vhost).
 4. **Stop** frontend, then backend.
@@ -74,9 +74,9 @@ Override the branch with `MAS_BRANCH=feature-x bash /srv/mas_sons/scripts/deploy
 9. **Start backend** — waits for `/health/ready`.
 10. **Frontend** — `npm ci`, clean `next build` (against the running backend), hands `.next` to `mas`,
     start, health check.
-11. **nginx** — writes the password file, installs the vhost, `nginx -t` (restores the previous vhost
+11. **nginx** — installs the vhost, `nginx -t` (restores the previous vhost
     on failure so a bad config can never block StepNow's reloads), reload.
-12. **Smoke test** — 401 without password, 200 with it, `/stock`, `robots.txt`; checks step-now.de
+12. **Smoke test** — `/`, `/stock`, `robots.txt`; checks step-now.de
     still answers.
 
 Any failure stops the script with the failing step named; re-running is always safe.
@@ -91,7 +91,7 @@ certificate. Added by hand on 2026-12-19, with StepNow's responses compared befo
 ## Day to day
 
 ```bash
-nano /etc/mas-sons/deploy.env && bash /srv/mas_sons/scripts/deploy.sh   # change site password
+nano /etc/mas-sons/deploy.env && bash /srv/mas_sons/scripts/deploy.sh   # change deploy settings
 journalctl -u mas-backend -u mas-frontend -f                             # logs
 systemctl restart mas-backend mas-frontend                               # restart without deploying
 ```
