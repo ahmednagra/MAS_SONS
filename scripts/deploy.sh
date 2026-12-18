@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # M.A.S & SONS — one-click deploy to https://mas-sons.step-now.de (the step-now.de VPS).
 #
-#   bash /root/mas_sons/scripts/deploy.sh
+#   bash /srv/mas_sons/scripts/deploy.sh
 #
 # Brand-new server (nothing cloned yet) — fetch this one file and run it; it clones the repo itself:
 #   curl -fsSL https://raw.githubusercontent.com/ahmednagra/MAS_SONS/main/scripts/deploy.sh -o /root/mas-deploy.sh
@@ -15,8 +15,12 @@
 #
 # Shares the box with step-now.de but never touches it: own ports (8100/3100, loopback only), own
 # database + role, own systemd units, own nginx vhost. Every step is idempotent — re-run after any
-# failure. Secrets live in /etc/mas-sons/deploy.env and Backend/.env (both generated on first run,
-# root-only, never in git). Full log: /var/log/mas-sons-deploy.log
+# failure. Secrets live in /etc/mas-sons/deploy.env (root-only) and Backend/.env (root + the app
+# account; both generated on first run, never in git). Full log: /var/log/mas-sons-deploy.log
+#
+# The app runs as its own system account "mas", never root. The code under /srv/mas_sons is owned
+# by root and only readable by "mas", so a compromised app can't rewrite its own code or this script
+# (which root runs). "mas" can write only uploads, logs and the Next.js build folder.
 set -Eeuo pipefail
 
 # Fingerprint of the copy being executed, taken before any pull can change files (step 5 compares
@@ -25,7 +29,9 @@ RUNNING_SHA=""
 [ -f "$0" ] && RUNNING_SHA=$(sha256sum "$0" | cut -d' ' -f1)
 
 DOMAIN="mas-sons.step-now.de"
-APP_DIR="/root/mas_sons"
+APP_DIR="/srv/mas_sons"
+LEGACY_APP_DIR="/root/mas_sons"   # where earlier versions of this script kept the checkout
+APP_USER="mas"                    # system account the services run as (no login, no sudo)
 REPO_URL="https://github.com/ahmednagra/MAS_SONS.git"
 BRANCH="${MAS_BRANCH:-main}"
 BACKEND_DIR="$APP_DIR/Backend"
@@ -64,6 +70,19 @@ env_get() { local v; v=$(grep -E "^$1=" "$2" 2>/dev/null | tail -n1 | cut -d= -f
 gen_secret() { openssl rand -hex "${1:-32}"; }
 pg() { runuser -u postgres -- psql -X -q -v ON_ERROR_STOP=1 "$@"; }
 http_code() { curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$@" || true; }
+as_app() { runuser -u "$APP_USER" -- "$@"; }
+
+# Code: root-owned, readable by the app group, nothing for others. Writable for the app: only the
+# directories passed as arguments (uploads, logs, the Next.js build output).
+lock_down() {
+  chown -R root:"$APP_USER" "$APP_DIR"
+  chmod -R u+rwX,g+rX,g-w,o-rwx "$APP_DIR"
+  local d
+  for d in "$@"; do
+    mkdir -p "$d"
+    chown -R "$APP_USER:$APP_USER" "$d"
+  done
+}
 
 wait_http() {  # $1=url $2=seconds $3=accepted codes regex
   local i code
@@ -107,6 +126,18 @@ command -v node >/dev/null 2>&1 || die "Node.js not found. Next.js 16 needs Node
 node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>20||(a===20&&b>=9)?0:1)' \
   || die "Node >= 20.9 required by Next.js 16 (found $(node -v)). Upgrade Node, then re-run."
 info "python $(python3 --version | cut -d' ' -f2), node $(node -v), npm $(npm -v)"
+
+if ! id -u "$APP_USER" >/dev/null 2>&1; then
+  useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin "$APP_USER"
+  info "created system account '$APP_USER' (no login shell, no home)"
+fi
+[ "$(id -u "$APP_USER")" != "0" ] || die "account '$APP_USER' has uid 0 — it must be an unprivileged account"
+# Node/Python under /root (nvm, pyenv) are unreachable for the app account — catch it before downtime.
+(cd / && as_app node -v) >/dev/null 2>&1 \
+  || die "account '$APP_USER' cannot run $(command -v node) — install Node system-wide (NodeSource), not under /root"
+(cd / && as_app python3 -c "import sys") >/dev/null 2>&1 \
+  || die "account '$APP_USER' cannot run $(command -v python3) — use the system Python"
+info "app account: $APP_USER (uid $(id -u "$APP_USER"))"
 
 # The Next 16 build peaks well above idle; on a 4 GB box shared with step-now.de, swap keeps a
 # build from triggering the OOM killer against the live site.
@@ -189,6 +220,16 @@ info "stopped (demo offline until step 10)"
 
 step "5/12 Git clone / pull ($BRANCH)"
 REPO_SCRIPT="$APP_DIR/scripts/deploy.sh"
+# Earlier versions kept the checkout in /root, which the app account can't (and shouldn't) enter.
+# Move it once, keeping .env files and uploads. An old copy of this script that has just cloned
+# into /root hands over to this one, which then moves that fresh clone too.
+if [ -d "$LEGACY_APP_DIR/.git" ] && [ ! -e "$APP_DIR" ]; then
+  mkdir -p "$(dirname "$APP_DIR")"
+  mv "$LEGACY_APP_DIR" "$APP_DIR"
+  info "moved $LEGACY_APP_DIR → $APP_DIR"
+elif [ -d "$LEGACY_APP_DIR/.git" ]; then
+  info "WARN both $LEGACY_APP_DIR and $APP_DIR exist — using $APP_DIR; remove the old one by hand once checked"
+fi
 if [ "${MAS_DEPLOY_REEXEC:-0}" = "1" ]; then
   info "already pulled — continuing with the repo's deploy.sh"
 else
@@ -235,7 +276,8 @@ if [ ! -f "$BENV" ]; then
   info "created Backend/.env with generated secrets"
 fi
 [ -f "$FENV" ] || { cp "$APP_DIR/deploy/env/frontend.env.production.template" "$FENV"; info "created Frontend/.env.production.local"; }
-chmod 600 "$BENV"
+# Root writes them; the app account reads them through its group. Nobody else.
+chown root:"$APP_USER" "$BENV" "$FENV" && chmod 640 "$BENV" "$FENV"
 
 for key in SECRET_KEY DB_USERNAME DB_PASSWORD DB_NAME DB_HOST DB_PORT; do
   [ -n "$(env_get "$key" "$BENV")" ] || die "$key is empty in Backend/.env"
@@ -292,14 +334,20 @@ info "verified: $DB_USER connects to $DB_NAME and can create tables"
 # ─────────────────────────────────────────────────────────────────────────────────────────────
 step "8/12 Backend dependencies, migrations, seeders"
 cd "$BACKEND_DIR"
-[ -x .venv/bin/python ] && .venv/bin/python -c "import sys" 2>/dev/null || { rm -rf .venv; python3 -m venv .venv; }
+# Rebuild the venv if it's missing, broken, or was created at another path (its scripts hard-code it).
+[ -x .venv/bin/python ] && .venv/bin/python -c "import sys; sys.exit(sys.prefix != '$BACKEND_DIR/.venv')" 2>/dev/null \
+  || { rm -rf .venv; python3 -m venv .venv; }
 .venv/bin/pip install -q --upgrade pip
 .venv/bin/pip install -q -r requirements.txt
-mkdir -p storage/uploads logs
-info "migrations (schema + monthly partitions)"
-.venv/bin/python -m scripts.migrate_db
-info "seeders (dictionaries + demo admin)"
-DEMO_ADMIN_EMAIL="$DEMO_ADMIN_EMAIL" DEMO_ADMIN_PASSWORD="$DEMO_ADMIN_PASSWORD" .venv/bin/python -m scripts.seed_db
+mkdir -p storage/uploads
+lock_down "$BACKEND_DIR/storage" "$BACKEND_DIR/logs"
+# Run as the app account, like the services, so the log files they create stay writable for the
+# backend. The admin password reaches the seeder through the environment, never the command line.
+info "migrations (schema + monthly partitions) as $APP_USER"
+as_app env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m scripts.migrate_db
+info "seeders (dictionaries + demo admin) as $APP_USER"
+DEMO_ADMIN_EMAIL="$DEMO_ADMIN_EMAIL" DEMO_ADMIN_PASSWORD="$DEMO_ADMIN_PASSWORD" \
+  as_app env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m scripts.seed_db
 
 step "9/12 Install services, start backend"
 cp "$APP_DIR/deploy/systemd/mas-backend.service"     /etc/systemd/system/
@@ -330,6 +378,8 @@ rm -rf .next
 # Low priority + bounded heap: step-now.de keeps serving while this compiles on the shared vCPU.
 NODE_ENV=production NODE_OPTIONS="--max-old-space-size=1536" NEXT_TELEMETRY_DISABLED=1 \
   nice -n 10 npm run build
+# next start writes its image and page caches under .next — the only frontend path the app may write.
+lock_down "$BACKEND_DIR/storage" "$BACKEND_DIR/logs" "$FRONTEND_DIR/.next"
 systemctl start mas-frontend.service
 wait_http "http://127.0.0.1:$FRONTEND_PORT/" 60 "200|307|308" \
   || { journalctl -u mas-frontend -n 60 --no-pager; die "frontend did not become healthy"; }

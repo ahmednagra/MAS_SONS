@@ -4,15 +4,44 @@ After=network.target mas-backend.service
 Wants=mas-backend.service
 
 [Service]
-User=root
-WorkingDirectory=/root/mas_sons/Frontend
+# Own unprivileged account (created by scripts/deploy.sh). The code is root-owned and read-only here.
+User=mas
+Group=mas
+WorkingDirectory=/srv/mas_sons/Frontend
 Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+# The account has no home; anything that wants one gets the private /tmp.
+Environment=HOME=/tmp
 # API_BASE_URL / NEXT_PUBLIC_SITE_URL come from Frontend/.env.production.local (read by next start).
 # The project's own next binary — never npx, which could fetch a different version.
-ExecStart=/root/mas_sons/Frontend/node_modules/.bin/next start --hostname 127.0.0.1 --port 3100
+ExecStart=/srv/mas_sons/Frontend/node_modules/.bin/next start --hostname 127.0.0.1 --port 3100
 Restart=always
 RestartSec=3
 MemoryMax=700M
+
+# Sandbox: read-only filesystem except .next (image and page caches); /root and /home invisible.
+# No MemoryDenyWriteExecute: Node's JIT needs writable+executable memory.
+UMask=0027
+ProtectSystem=strict
+ReadWritePaths=/srv/mas_sons/Frontend/.next
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 
 [Install]
 WantedBy=multi-user.target
