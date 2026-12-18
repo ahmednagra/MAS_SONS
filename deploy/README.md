@@ -81,6 +81,13 @@ Override the branch with `MAS_BRANCH=feature-x bash /srv/mas_sons/scripts/deploy
 
 Any failure stops the script with the failing step named; re-running is always safe.
 
+### Server-wide catch-all (not installed by deploy.sh)
+
+`/etc/nginx/sites-enabled/000-default-reject` is the `default_server` for ports 80 and 443. Names
+with no site of their own (the bare IP, a stray DNS record) get a refused TLS handshake or a closed
+connection, instead of being served by whichever site nginx loads first with that site's
+certificate. Added by hand on 2026-12-19, with StepNow's responses compared before and after.
+
 ## Day to day
 
 ```bash

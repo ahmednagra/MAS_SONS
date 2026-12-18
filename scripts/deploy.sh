@@ -406,7 +406,12 @@ systemctl reload nginx
 
 step "12/12 Smoke test"
 fail=0
-check() { local want=$1; shift; local got; got=$(http_code "$@"); if [[ "$got" =~ ^($want)$ ]]; then info "ok   $got  ${*: -1}"; else info "FAIL $got (want $want)  ${*: -1}"; fail=1; fi; }
+# Retries: right after the reload nginx's workers can still answer with the old config for a moment.
+check() {
+  local want=$1; shift; local got i
+  for i in 1 2 3; do got=$(http_code "$@"); [[ "$got" =~ ^($want)$ ]] && break; sleep 2; done
+  if [[ "$got" =~ ^($want)$ ]]; then info "ok   $got  ${*: -1}"; else info "FAIL $got (want $want)  ${*: -1}"; fail=1; fi
+}
 check "401"         "https://$DOMAIN/"
 check "200|307|308" -u "$BASIC_AUTH_USER:$BASIC_AUTH_PASSWORD" "https://$DOMAIN/"
 check "200|307|308" -u "$BASIC_AUTH_USER:$BASIC_AUTH_PASSWORD" "https://$DOMAIN/stock"
